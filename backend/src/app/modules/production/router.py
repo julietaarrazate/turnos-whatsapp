@@ -10,11 +10,13 @@ from app.core.permissions import Permission
 from app.core.rate_limit import enforce
 from app.modules.auth import Client, Public, TenantContext, require
 from app.modules.documents import delete_from_storage
+from app.modules.printing import pdf_response
 from app.modules.production import (
     activity,
     approvals,
     bundle,
     calendar,
+    documents,
     files,
     my_work,
     pieces,
@@ -122,6 +124,28 @@ def create_purchase_order(
 def list_purchase_orders(event_id: UUID, ctx: CostView, db: DbSession) -> list[PurchaseOrderOut]:
     """Las órdenes de compra del evento (llevan precios: solo quien ve costos)."""
     return purchase_orders.for_event(db, ctx, event_id)
+
+
+@router.get(
+    "/purchase-orders/{order_id}/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+def purchase_order_pdf(order_id: UUID, ctx: CostView, db: DbSession) -> Response:
+    """La orden de compra en PDF, con la plantilla de la productora."""
+    pdf, name = documents.purchase_order_pdf(db, ctx, order_id)
+    return pdf_response(pdf, name)
+
+
+@router.get(
+    "/events/{event_id}/run-sheet/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+def run_sheet_pdf(event_id: UUID, ctx: View, db: DbSession) -> Response:
+    """La hoja de ruta en PDF (sin costos: es para el equipo)."""
+    pdf, name = documents.run_sheet_pdf(db, ctx, event_id)
+    return pdf_response(pdf, name)
 
 
 @router.post("/purchase-orders/{order_id}/cancel")

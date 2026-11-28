@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Orden de compra Nº {{ o.number }}{% endblock %}
+{% block content %}
+<div class="title">
+  <p class="kind">Orden de compra Nº {{ o.number }}{% if o.cancelled_at %} · ANULADA{% endif %}</p>
+  <h1>{{ o.supplier_name }}</h1>
+  <p>Evento #{{ o.event_number }} · {{ o.event_name }}</p>
+</div>
+<div class="meta">
+  <div><span>Emitida</span><b>{{ o.created_at | day }}</b></div>
+  {% if o.delivery_date %}<div><span>Entrega</span><b>{{ o.delivery_date | day }}</b></div>{% endif %}
+  {% if o.delivery_place %}<div><span>Lugar de entrega</span><b>{{ o.delivery_place }}</b></div>{% endif %}
+  {% if o.contact_name %}<div><span>Contacto</span><b>{{ o.contact_name }}{% if o.contact_phone %} · {{ o.contact_phone }}{% endif %}</b></div>{% endif %}
+</div>
+<table>
+  <tr><th>Detalle</th><th class="num">Cantidad</th><th class="num">Días</th></tr>
+  {% for i in o["items"] %}
+  <tr><td>{{ i.name }}</td><td class="num">{{ i.quantity | qty }} {{ i.unit_code }}</td><td class="num">{{ i.days }}</td></tr>
+  {% endfor %}
+</table>
+<div class="totals box">
+  <div class="grand"><span>Total acordado</span><span>{{ money(o.total) }}</span></div>
+</div>
+{% if o.payment_terms %}<h2>Condición de pago</h2><p class="pre">{{ o.payment_terms }}</p>{% endif %}
+{% if o.notes %}<h2>Notas</h2><p class="pre">{{ o.notes }}</p>{% endif %}
+{% if o.cancelled_at %}<h2>Anulada</h2><p class="pre">{{ o.cancel_reason }}</p>{% endif %}
+<p class="small muted" style="margin-top: 8mm">Por favor confirmá la recepción de esta orden.</p>
+{% endblock %}

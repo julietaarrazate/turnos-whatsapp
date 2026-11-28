@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Constancia de cobro · {{ client }}{% endblock %}
+{% block content %}
+<div class="title">
+  <p class="kind">Constancia de cobro · Ref. {{ ref }}</p>
+  <h1>Recibimos {{ money(p.amount, p.currency) }}</h1>
+  <p>de <strong>{{ client }}</strong></p>
+</div>
+<div class="meta">
+  <div><span>Fecha</span><b>{{ p.paid_on | day }}</b></div>
+  <div><span>Concepto</span><b>{{ kind }} · Evento #{{ event.number }} {{ event.name }}</b></div>
+  {% if method %}<div><span>Medio</span><b>{{ method }}</b></div>{% endif %}
+  {% if p.currency != "ARS" %}<div><span>En pesos</span><b>{{ money(p.amount_base) }} (TC {{ p.fx_rate }})</b></div>{% endif %}
+</div>
+{% if p.description %}<p class="pre">{{ p.description }}</p>{% endif %}
+<div class="totals box">
+  <div><span>Cobrado hasta hoy</span><span>{{ money(collected) }}</span></div>
+  {% if pending != "0.00" %}<div><span>Falta cobrar (programado)</span><span>{{ money(pending) }}</span></div>{% endif %}
+  <div class="grand"><span>Este pago</span><span>{{ money(p.amount, p.currency) }}</span></div>
+</div>
+<p class="small muted" style="margin-top: 10mm">Este documento no es una factura: es la constancia del pago recibido.</p>
+{% endblock %}

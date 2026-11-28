@@ -9,12 +9,14 @@ from app.core.rate_limit import enforce
 from app.modules.auth import Client, Public, TenantContext, require
 from app.modules.budgets import parse_if_match
 from app.modules.notifications import Email, send_email
-from app.modules.proposals import service
+from app.modules.printing import pdf_response
+from app.modules.proposals import documents, service
 from app.modules.proposals.pipeline import Pipeline, PipelineStatus, pipeline
 from app.modules.proposals.public_schemas import AcceptIn, PublicProposal, RejectIn
 from app.modules.proposals.schemas import ApproveIn, ProposalCreated, ProposalIn, ProposalOut
 
 router = APIRouter(prefix="/api/v1", tags=["proposals"])
+Margins = Annotated[TenantContext, Depends(require(Permission.MARGIN_VIEW))]
 public_router = APIRouter(prefix="/api/v1/public", tags=["public"])
 
 View = Annotated[TenantContext, Depends(require(Permission.ORG_VIEW))]
@@ -105,6 +107,13 @@ def approve(
 def purchase_order(proposal_id: UUID, ctx: View, db: DbSession) -> Response:
     """La OC adjunta en la aprobación manual."""
     return service.purchase_order_file(db, ctx, proposal_id)
+
+
+@router.get("/events/{event_id}/billing-detail", response_class=Response, responses=_PDF)
+def billing_detail(event_id: UUID, ctx: Margins, db: DbSession) -> Response:
+    """Detalle para facturar en ARCA: datos del cliente e importes de la propuesta aceptada."""
+    pdf, name = documents.billing_detail_pdf(db, ctx, event_id)
+    return pdf_response(pdf, name)
 
 
 @router.get("/proposals/{proposal_id}/pdf", response_class=Response, responses=_PDF)

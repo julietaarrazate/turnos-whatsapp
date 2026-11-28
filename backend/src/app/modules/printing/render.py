@@ -4,16 +4,20 @@ Cada módulo pasa su carpeta de plantillas; todas extienden ``base.html`` (logo 
 productora arriba, color de la productora, pie con "Hecho con Handie").
 """
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
+from fastapi import Response
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescape
 
 from app.modules.printing.branding import Branding
 
 TEMPLATES = Path(__file__).parent / "templates"
+AR = ZoneInfo("America/Argentina/Buenos_Aires")
 
 
 def format_money(value: str | Decimal | None, currency: str = "ARS") -> str:
@@ -28,11 +32,15 @@ def format_money(value: str | Decimal | None, currency: str = "ARS") -> str:
     return f"{sign}{symbol} {grouped},{cents}"
 
 
-def format_day(value: str | date | None) -> str:
+def format_day(value: str | date | datetime | None) -> str:
+    """Fecha 'YYYY-MM-DD' o fecha y hora (se muestra el día en Argentina)."""
     if not value:
         return ""
-    day = value if isinstance(value, date) else date.fromisoformat(value)
-    return day.strftime("%d/%m/%Y")
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value) if "T" in value else date.fromisoformat(value)
+    if isinstance(value, datetime):
+        value = value.astimezone(AR).date()
+    return value.strftime("%d/%m/%Y")
 
 
 def format_quantity(value: str | Decimal) -> str:
@@ -88,3 +96,32 @@ def html_to_pdf(html: str) -> bytes:
     if not isinstance(pdf, bytes):  # sin `target`, write_pdf siempre devuelve los bytes
         raise TypeError("WeasyPrint no devolvió el PDF")
     return pdf
+
+
+def pdf_response(pdf: bytes, filename: str) -> Response:
+    """El PDF para ver o descargar (nombre con acentos bien puesto, sin cache)."""
+    ascii_name = filename.encode("ascii", "ignore").decode() or "documento.pdf"
+    disposition = f"inline; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": disposition,
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
+def document(
+    template: str,
+    *,
+    branding: Branding,
+    organization: dict[str, str | None],
+    folder: Path | None = None,
+    **context: Any,
+) -> bytes:
+    """Atajo: arma el HTML con la base común y lo pasa a PDF."""
+    return html_to_pdf(
+        render(template, branding=branding, organization=organization, folder=folder, **context)
+    )

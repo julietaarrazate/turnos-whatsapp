@@ -18682,6 +18682,46 @@
         ]
       }
     },
+    "/api/v1/events/{event_id}/billing-detail": {
+      "get": {
+        "description": "Detalle para facturar en ARCA: datos del cliente e importes de la propuesta aceptada.",
+        "operationId": "billing_detail_api_v1_events__event_id__billing_detail_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "PDF de la propuesta"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Billing Detail",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
     "/api/v1/events/{event_id}/close": {
       "post": {
         "description": "Cierre financiero (COMPLETED → CLOSED, MANAGER+).",
@@ -19568,6 +19608,46 @@
         ]
       }
     },
+    "/api/v1/events/{event_id}/run-sheet/pdf": {
+      "get": {
+        "description": "La hoja de ruta en PDF (sin costos: es para el equipo).",
+        "operationId": "run_sheet_pdf_api_v1_events__event_id__run_sheet_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Sheet Pdf",
+        "tags": [
+          "production"
+        ]
+      }
+    },
     "/api/v1/events/{event_id}/start-production": {
       "post": {
         "description": "Iniciar producción (APPROVED → IN_PRODUCTION): arma la lista de contratación por\nproveedor desde la versión aceptada y las tareas sugeridas.",
@@ -19609,6 +19689,46 @@
         "summary": "Start Production",
         "tags": [
           "production"
+        ]
+      }
+    },
+    "/api/v1/events/{event_id}/statement": {
+      "get": {
+        "description": "Resumen de cuenta del cliente para el evento: cobrado, programado y vencido.",
+        "operationId": "client_statement_api_v1_events__event_id__statement_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Client Statement",
+        "tags": [
+          "finance"
         ]
       }
     },
@@ -21055,6 +21175,46 @@
           }
         },
         "summary": "Update Payment",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/payments/{payment_id}/receipt": {
+      "get": {
+        "description": "Constancia de un cobro ya hecho, con la plantilla de la productora (no es factura).",
+        "operationId": "payment_receipt_api_v1_payments__payment_id__receipt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payment Receipt",
         "tags": [
           "finance"
         ]
@@ -22996,6 +23156,46 @@
           }
         },
         "summary": "Cancel Purchase Order",
+        "tags": [
+          "production"
+        ]
+      }
+    },
+    "/api/v1/purchase-orders/{order_id}/pdf": {
+      "get": {
+        "description": "La orden de compra en PDF, con la plantilla de la productora.",
+        "operationId": "purchase_order_pdf_api_v1_purchase_orders__order_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Purchase Order Pdf",
         "tags": [
           "production"
         ]

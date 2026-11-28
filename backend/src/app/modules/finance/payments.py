@@ -393,3 +393,17 @@ def due(db: AppSession, ctx: TenantContext, direction: PaymentDirection) -> DueP
         total=sum((i.amount_base for i in items), ZERO),
         overdue_total=sum((i.amount_base for i in items if i.overdue), ZERO),
     )
+
+
+def client_collected(db: AppSession, ctx: TenantContext, event_id: UUID) -> Decimal:
+    """Lo cobrado al cliente en el evento (en pesos, sin anulados)."""
+    rows = list(
+        db.scalars(
+            select(Payment).where(
+                Payment.organization_id == ctx.organization_id,
+                Payment.event_id == event_id,
+                Payment.direction == PaymentDirection.IN.value,
+            )
+        )
+    )
+    return _sum(rows, paid=True)

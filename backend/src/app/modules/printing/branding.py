@@ -93,3 +93,11 @@ def save(db: AppSession, ctx: TenantContext, body: Branding) -> Branding:
     org.settings = {**org.settings, KEY: body.model_dump(mode="json")}
     db.flush()
     return body
+
+
+def organization_header(db: AppSession, organization_id: UUID) -> dict[str, str | None]:
+    """Nombre, razón social y CUIT para el encabezado de los documentos."""
+    org = db.get(Organization, organization_id)
+    if org is None:
+        return {"name": "", "legal_name": None, "tax_id": None}
+    return {"name": org.name, "legal_name": org.legal_name, "tax_id": org.tax_id}
