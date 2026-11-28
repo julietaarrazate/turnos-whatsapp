@@ -199,7 +199,45 @@ def login_options(db: AppSession) -> dict[str, Any]:
 
 
 def login(db: AppSession, credential: dict[str, Any], client: ClientInfo) -> IssuedTokens:
-    challenge = _consume_challenge(db, credential, "LOGIN", None)
+    passkey = _verify_assertion(db, credential, None)
+    user = db.get(User, passkey.user_id)
+    if user is None or not user.is_active:
+        raise AppError(401, "invalid_credentials", "La cuenta no está activa")
+    return login_user(db, user, client)
+
+
+# --- Destrabar la pantalla con la llave (con sesión) -------------------------------------
+
+
+def unlock_options(db: AppSession, auth: AuthContext) -> dict[str, Any]:
+    """Como el login, pero solo con las llaves de quien ya está adentro: el teléfono va directo
+    a la huella de esa cuenta, sin preguntar cuál usar."""
+    rp_id, _ = _rp()
+    keys = db.scalars(select(Passkey.credential_id).where(Passkey.user_id == auth.user_id)).all()
+    if not keys:
+        raise AppError(409, "no_passkeys", "Todavía no activaste la huella en este dispositivo")
+    options = generate_authentication_options(
+        rp_id=rp_id,
+        challenge=_new_challenge(db, "LOGIN", auth.user_id),
+        allow_credentials=[PublicKeyCredentialDescriptor(id=k) for k in keys],
+        user_verification=UserVerificationRequirement.REQUIRED,
+    )
+    result: dict[str, Any] = json.loads(options_to_json(options))
+    return result
+
+
+def unlock(db: AppSession, auth: AuthContext, credential: dict[str, Any]) -> None:
+    """Destraba sin abrir otra sesión. La llave tiene que ser de esta misma cuenta."""
+    passkey = _verify_assertion(db, credential, auth.user_id)
+    if passkey.user_id != auth.user_id:
+        raise _invalid("Esa huella es de otra cuenta.")
+    user = db.get(User, auth.user_id)
+    if user is not None:
+        user.pin_failures = 0
+
+
+def _verify_assertion(db: AppSession, credential: dict[str, Any], user_id: UUID | None) -> Passkey:
+    challenge = _consume_challenge(db, credential, "LOGIN", user_id)
     try:
         raw_id = _b64url(str(credential["rawId"]))
     except (KeyError, ValueError) as exc:
@@ -227,7 +265,4 @@ def login(db: AppSession, credential: dict[str, Any], client: ClientInfo) -> Iss
         raise _invalid() from exc
     passkey.sign_count = verified.new_sign_count
     passkey.last_used_at = utcnow()
-    user = db.get(User, passkey.user_id)
-    if user is None or not user.is_active:
-        raise AppError(401, "invalid_credentials", "La cuenta no está activa")
-    return login_user(db, user, client)
+    return passkey

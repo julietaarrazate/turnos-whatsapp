@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 
 from app.core.enums import Role
 from tests.auth.test_login import login
+from tests.conftest import make_client
 from tests.factories import create_member
 
 ORIGIN = "http://localhost:3000"
@@ -199,3 +200,38 @@ def test_register_needs_a_session_and_the_right_site(client: TestClient) -> None
     response = client.post("/api/v1/auth/passkeys", json={"credential": phishing})
     assert (response.status_code, response.json()["code"]) == (400, "passkey_invalid")
     assert client.get("/api/v1/auth/passkeys").json() == []
+
+
+def test_unlock_offers_only_this_account_key_and_keeps_the_session(client: TestClient) -> None:
+    """Destrabar la pantalla: el teléfono recibe solo la llave de esta cuenta (va directo a la
+    huella) y no se abre otra sesión."""
+    member = create_member("owner@example.com", Role.OWNER)
+    login(client, member.email)
+    none_yet = client.post("/api/v1/auth/passkeys/unlock/options")
+    assert (none_yet.status_code, none_yet.json()["code"]) == (409, "no_passkeys")
+
+    device = FakeDevice()
+    _register(client, device)
+    options = client.post("/api/v1/auth/passkeys/unlock/options").json()
+    assert [c["id"] for c in options["allowCredentials"]] == [_b64(device.credential_id)]
+    unlocked = client.post("/api/v1/auth/passkeys/unlock", json={"credential": device.get(options)})
+    assert unlocked.status_code == 204, unlocked.text
+    assert client.get("/api/v1/auth/me").status_code == 200
+
+    # La llave de otra persona no destraba esta cuenta.
+    other = make_client()
+    stranger = create_member("otra@example.com", Role.OWNER)
+    login(other, stranger.email)
+    stranger_device = FakeDevice()
+    _register(other, stranger_device)
+    options = client.post("/api/v1/auth/passkeys/unlock/options").json()
+    denied = client.post(
+        "/api/v1/auth/passkeys/unlock", json={"credential": stranger_device.get(options)}
+    )
+    assert denied.status_code == 400
+    # Un desafío del ingreso (sin sesión) no sirve para destrabar.
+    login_options = client.post("/api/v1/auth/passkeys/login/options").json()
+    wrong = client.post(
+        "/api/v1/auth/passkeys/unlock", json={"credential": device.get(login_options)}
+    )
+    assert wrong.status_code == 400

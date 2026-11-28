@@ -225,6 +225,20 @@ def passkey_login(
     return _me_for_tokens(db, tokens)
 
 
+@router.post("/passkeys/unlock/options")
+def passkey_unlock_options(auth: CurrentAuth, db: DbSession) -> dict[str, Any]:
+    """Destrabar la pantalla con la huella: solo las llaves de esta cuenta."""
+    enforce(f"passkey:user:{auth.user_id}", limit=30, window_seconds=60)
+    return passkeys.unlock_options(db, auth)
+
+
+@router.post("/passkeys/unlock", status_code=status.HTTP_204_NO_CONTENT)
+def passkey_unlock(body: PasskeyCredential, auth: CurrentAuth, db: DbSession) -> None:
+    """Destraba sin abrir otra sesión (la llave tiene que ser de esta cuenta)."""
+    enforce(f"passkey:user:{auth.user_id}", limit=30, window_seconds=60)
+    passkeys.unlock(db, auth, body.credential)
+
+
 @router.get("/passkeys")
 def passkey_list(auth: CurrentAuth, db: DbSession) -> list[PasskeyOut]:
     return [

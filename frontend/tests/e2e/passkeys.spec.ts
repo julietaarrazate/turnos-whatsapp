@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { login, logout } from "./helpers";
+import { H, login, logout } from "./helpers";
 
 /** Huella simulada: Chromium trae un "autenticador virtual" que hace de lector de huellas. */
 test("activar la huella y después entrar sin email ni contraseña", async ({ page, context }) => {
@@ -30,6 +30,14 @@ test("activar la huella y después entrar sin email ni contraseña", async ({ pa
   await expect(page.getByRole("button", { name: /^(Cerrar sesión|Abrir menú)$/ }).first()).toBeVisible();
   // Ya activada: el aviso no vuelve a aparecer.
   await expect(page.getByRole("region", { name: "Entrar más rápido" })).toHaveCount(0);
+
+  // Con el bloqueo activado, la huella destraba sola al volver (sin pedir cuál llave usar).
+  await page.request.put("/api/v1/auth/pin", { headers: H, data: { pin: "2580" } });
+  await page.evaluate(() => sessionStorage.setItem("handie-locked", "1"));
+  await page.reload();
+  await expect(page.getByRole("dialog", { name: "Handie está bloqueada" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Cerrar sesión|Abrir menú)$/ }).first()).toBeVisible();
+  await page.request.delete("/api/v1/auth/pin", { headers: H });
 
   // En "Mi cuenta" se ve el dispositivo y se puede quitar.
   await page.goto("/settings/account");

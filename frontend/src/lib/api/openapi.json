@@ -15232,6 +15232,65 @@
         ]
       }
     },
+    "/api/v1/auth/passkeys/unlock": {
+      "post": {
+        "description": "Destraba sin abrir otra sesión (la llave tiene que ser de esta cuenta).",
+        "operationId": "passkey_unlock_api_v1_auth_passkeys_unlock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyCredential"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Passkey Unlock",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/passkeys/unlock/options": {
+      "post": {
+        "description": "Destrabar la pantalla con la huella: solo las llaves de esta cuenta.",
+        "operationId": "passkey_unlock_options_api_v1_auth_passkeys_unlock_options_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Passkey Unlock Options Api V1 Auth Passkeys Unlock Options Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Passkey Unlock Options",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/passkeys/{passkey_id}": {
       "delete": {
         "operationId": "passkey_delete_api_v1_auth_passkeys__passkey_id__delete",

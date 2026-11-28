@@ -61,6 +61,16 @@ export async function registerPasskey() {
   return created;
 }
 
+/** Destrabar la pantalla: solo la llave de esta cuenta, sin abrir otra sesión. */
+export async function unlockWithPasskey(): Promise<void> {
+  WebAuthnAbortService.cancelCeremony();
+  const optionsJSON = unwrap(await api.POST("/api/v1/auth/passkeys/unlock/options"));
+  const credential = await startAuthentication({
+    optionsJSON: optionsJSON as unknown as PublicKeyCredentialRequestOptionsJSON,
+  });
+  unwrap(await api.POST("/api/v1/auth/passkeys/unlock", { body: { credential: { ...credential } } }));
+}
+
 export async function loginWithPasskey() {
   WebAuthnAbortService.cancelCeremony();
   const optionsJSON = unwrap(await api.POST("/api/v1/auth/passkeys/login/options"));
