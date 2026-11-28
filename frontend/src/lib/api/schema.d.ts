@@ -901,6 +901,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Calendar
+         * @description Eventos (con armado y desarme), tareas y piezas con fecha entre ``start`` y ``end``.
+         */
+        get: operations["get_calendar_api_v1_calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/bulk-increase": {
         parameters: {
             query?: never;
@@ -3086,6 +3106,103 @@ export interface components {
              * Format: date
              */
             valid_from: string;
+        };
+        /** CalendarEvent */
+        CalendarEvent: {
+            /** Client Name */
+            client_name: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Number */
+            number: number;
+            /**
+             * Setup From
+             * Format: date
+             */
+            setup_from: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            status: components["schemas"]["EventStatus"];
+            /**
+             * Teardown To
+             * Format: date
+             */
+            teardown_to: string;
+        };
+        /** CalendarOut */
+        CalendarOut: {
+            /** Events */
+            events: components["schemas"]["CalendarEvent"][];
+            /** Pieces */
+            pieces: components["schemas"]["CalendarPiece"][];
+            /** Tasks */
+            tasks: components["schemas"]["CalendarTask"][];
+        };
+        /** CalendarPiece */
+        CalendarPiece: {
+            /** Assignee Name */
+            assignee_name: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Name */
+            event_name: string;
+            /** Event Number */
+            event_number: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            status: components["schemas"]["PieceStatus"];
+        };
+        /** CalendarTask */
+        CalendarTask: {
+            /** Assignee Name */
+            assignee_name: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Name */
+            event_name: string;
+            /** Event Number */
+            event_number: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
         };
         /**
          * CatalogImportIn
@@ -8578,6 +8695,38 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_calendar_api_v1_calendar_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
                 };
             };
             /** @description Validation Error */

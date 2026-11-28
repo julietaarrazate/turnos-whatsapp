@@ -1126,6 +1126,205 @@
         "title": "BulkPreviewOut",
         "type": "object"
       },
+      "CalendarEvent": {
+        "properties": {
+          "client_name": {
+            "title": "Client Name",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "setup_from": {
+            "format": "date",
+            "title": "Setup From",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EventStatus"
+          },
+          "teardown_to": {
+            "format": "date",
+            "title": "Teardown To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "name",
+          "client_name",
+          "status",
+          "setup_from",
+          "start_date",
+          "end_date",
+          "teardown_to"
+        ],
+        "title": "CalendarEvent",
+        "type": "object"
+      },
+      "CalendarOut": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "pieces": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarPiece"
+            },
+            "title": "Pieces",
+            "type": "array"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events",
+          "tasks",
+          "pieces"
+        ],
+        "title": "CalendarOut",
+        "type": "object"
+      },
+      "CalendarPiece": {
+        "properties": {
+          "assignee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Name"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_name": {
+            "title": "Event Name",
+            "type": "string"
+          },
+          "event_number": {
+            "title": "Event Number",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PieceStatus"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "due_date",
+          "assignee_name",
+          "event_id",
+          "event_number",
+          "event_name"
+        ],
+        "title": "CalendarPiece",
+        "type": "object"
+      },
+      "CalendarTask": {
+        "properties": {
+          "assignee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Name"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_name": {
+            "title": "Event Name",
+            "type": "string"
+          },
+          "event_number": {
+            "title": "Event Number",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "due_date",
+          "assignee_name",
+          "event_id",
+          "event_number",
+          "event_name"
+        ],
+        "title": "CalendarTask",
+        "type": "object"
+      },
       "CatalogImportIn": {
         "description": "La planilla (.xlsx o .csv en base64) y, opcional, qué columna es cada campo (índice\ndesde 0). Lo que no se indica se sugiere por el encabezado.",
         "properties": {
@@ -15838,6 +16037,60 @@
         "summary": "Export Version",
         "tags": [
           "budgets"
+        ]
+      }
+    },
+    "/api/v1/calendar": {
+      "get": {
+        "description": "Eventos (con armado y desarme), tareas y piezas con fecha entre ``start`` y ``end``.",
+        "operationId": "get_calendar_api_v1_calendar_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Calendar",
+        "tags": [
+          "production"
         ]
       }
     },
