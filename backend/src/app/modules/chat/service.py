@@ -10,7 +10,7 @@ from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, and_, func, or_, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import distinct_on, insert
 
 from app.core.db import AppSession
 from app.core.errors import AppError, not_found
@@ -75,7 +75,8 @@ def _same_channel(event_id: UUID | None) -> ColumnElement[bool]:
 def _names(db: AppSession, ids: set[UUID]) -> dict[UUID, str]:
     if not ids:
         return {}
-    return dict(db.execute(select(User.id, User.name).where(User.id.in_(ids))).tuples().all())
+    rows = db.execute(select(User.id, User.name).where(User.id.in_(ids))).all()
+    return {row[0]: row[1] for row in rows}
 
 
 def _out(message: ChatMessage, names: dict[UUID, str], me: UUID) -> MessageOut:
@@ -301,7 +302,7 @@ def channels(db: AppSession, ctx: TenantContext) -> ChannelsOut:
         .join(User, User.id == ChatMessage.author_user_id)
         .where(ChatMessage.organization_id == org, channel_filter)
         .order_by(ChatMessage.event_id, ChatMessage.created_at.desc())
-        .distinct(ChatMessage.event_id)
+        .ext(distinct_on(ChatMessage.event_id))
     ).all()
     last = {
         row.event_id: LastMessage(
