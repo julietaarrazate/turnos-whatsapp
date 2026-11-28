@@ -8,6 +8,7 @@ import {
   FileText,
   FolderOpen,
   Home,
+  MessagesSquare,
   Package,
   Settings,
   Truck,
@@ -28,6 +29,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Inicio", icon: Home },
   { href: "/my-work", label: "Pendientes", icon: ClipboardCheck },
+  { href: "/chat", label: "Chat", icon: MessagesSquare },
   { href: "/activity", label: "Actividad", icon: Activity },
   { href: "/files", label: "Archivos", icon: FolderOpen },
   { href: "/events", label: "Eventos", icon: CalendarDays },
