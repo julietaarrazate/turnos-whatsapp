@@ -16,7 +16,7 @@ test("en el celular hay barra inferior y acciones rápidas", async ({ page, isMo
   // "Más" abre todas las secciones que no entran en la barra (antes llevaba solo a Configuración).
   await bottomNav.getByRole("button", { name: "Más" }).click();
   const more = page.getByRole("dialog", { name: "Más secciones" });
-  for (const name of ["Mis tareas", "Actividad", "Catálogo", "Clientes", "Proveedores", "Reportes", "Configuración", "Mi perfil"]) {
+  for (const name of ["Pendientes", "Actividad", "Catálogo", "Clientes", "Proveedores", "Reportes", "Configuración", "Mi perfil"]) {
     await expect(more.getByRole("link", { name })).toBeVisible();
   }
   // Un solo menú: arriba ya no hay ☰; la cuenta y salir están acá.

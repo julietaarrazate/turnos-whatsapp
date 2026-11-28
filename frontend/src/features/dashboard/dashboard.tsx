@@ -15,7 +15,12 @@ import { formatMoney, formatPercentCompact } from "@/lib/format/number";
 
 type Dashboard = Schemas["DashboardOut"];
 
-function thisMonth(): string {
+export const dashboardQuery = (month: string) => ({
+  queryKey: ["dashboard", month],
+  queryFn: async () => unwrap(await api.GET("/api/v1/dashboard", { params: { query: { month } } })),
+});
+
+export function thisMonth(): string {
   return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })
     .format(new Date())
     .slice(0, 7);
@@ -52,8 +57,16 @@ function pendingText(p: Pending): string {
   }
 }
 
-function Todo({ data }: { data: Dashboard["todo"] }) {
-  const items = [
+export interface SystemAlert {
+  count: number;
+  text: string;
+  href: string;
+  urgent?: boolean;
+}
+
+/** Lo que detecta el sistema (Inicio y Pendientes): se va solo cuando se resuelve. */
+export function systemAlerts(data: Dashboard["todo"]): SystemAlert[] {
+  return [
     // `?? []`: si el servidor todavía no se actualizó (deploy a destiempo), la sección no aparece.
     ...(data.operations ?? []).map((p) => ({
       count: p.count,
@@ -66,6 +79,10 @@ function Todo({ data }: { data: Dashboard["todo"] }) {
     { count: data.expiring, text: `${plural(data.expiring, "propuesta vence", "propuestas vencen")} en menos de 48 h`, href: "/budgets" },
     { count: data.stale_costs, text: `${plural(data.stale_costs, "costo desactualizado", "costos desactualizados")} en presupuestos abiertos`, href: "/budgets" },
   ].filter((item) => item.count > 0);
+}
+
+function Todo({ data }: { data: Dashboard["todo"] }) {
+  const items = systemAlerts(data);
   return (
     <section aria-label="Para hacer hoy" className="rounded-xl border border-line bg-surface">
       <h2 className="border-b border-line px-4 py-3 font-semibold">Para hacer hoy</h2>
@@ -74,7 +91,7 @@ function Todo({ data }: { data: Dashboard["todo"] }) {
           {items.map((item) => (
             <li key={item.text}>
               <Link href={item.href} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-subtle">
-                <span className={`size-2 shrink-0 rounded-full ${"urgent" in item && item.urgent ? "bg-danger-fill" : "bg-warning"}`} aria-hidden />
+                <span className={`size-2 shrink-0 rounded-full ${item.urgent ? "bg-danger-fill" : "bg-warning"}`} aria-hidden />
                 <span className="min-w-0 flex-1">{item.text}</span>
                 <ChevronRight className="size-4 text-ink-muted" aria-hidden />
               </Link>
@@ -228,8 +245,7 @@ export function DashboardView({ greeting }: { greeting: string }) {
     // El pulso se mueve con el taller: cada minuto mientras está a la vista, y al volver a la app.
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
-    queryKey: ["dashboard", month],
-    queryFn: async () => unwrap(await api.GET("/api/v1/dashboard", { params: { query: { month } } })),
+    ...dashboardQuery(month),
   });
   return (
     <div className="flex flex-col gap-5">

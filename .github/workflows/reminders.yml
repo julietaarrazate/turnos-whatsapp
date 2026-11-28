@@ -1,0 +1,31 @@
+name: Recordatorios de la mañana
+
+# Dispara el resumen diario de pendientes que llega al teléfono (backend: todos/reminders.py).
+# La ruta no necesita clave: no devuelve nada y cada persona recibe a lo sumo uno por día, así
+# que el segundo llamado (por si el servidor gratuito estaba dormido) no duplica nada.
+# Gratis: unos segundos de Actions por día.
+on:
+  schedule:
+    - cron: "7 11 * * *" # 08:07 en Argentina
+    - cron: "37 11 * * *" # 08:37, por si el primero encontró el servidor dormido
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      APP_URL: ${{ vars.APP_URL || 'https://productoras-web.vercel.app' }}
+    steps:
+      - name: Pedir el resumen
+        run: |
+          # El servidor gratuito tarda hasta un minuto en despertarse: reintentos con espera.
+          curl --fail --silent --show-error --retry 4 --retry-delay 20 --retry-all-errors \
+            --max-time 90 -X POST -H "X-Requested-With: fetch" "$APP_URL/api/v1/reminders/run"

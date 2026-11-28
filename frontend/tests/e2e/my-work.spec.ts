@@ -4,7 +4,7 @@ import { CREW, login } from "./helpers";
 
 const H = { "X-Requested-With": "fetch" };
 
-test("taller: entra directo a Mis tareas, mueve su pieza con un toque y no ve nada más", async ({ page, browser, baseURL }, testInfo) => {
+test("taller: entra directo a Pendientes, mueve su pieza con un toque y no ve nada más", async ({ page, browser, baseURL }, testInfo) => {
   const suffix = `${testInfo.project.name}-taller-${Date.now()}`;
   await login(page);
   const members = (await (await page.request.get("/api/v1/members", { headers: H })).json()) as { user_id: string; email: string }[];
@@ -25,7 +25,7 @@ test("taller: entra directo a Mis tareas, mueve su pieza con un toque y no ve na
   const context = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch });
   const crew = await context.newPage();
   await login(crew, "/", CREW);
-  await expect(crew.getByRole("heading", { name: "Mis tareas" })).toBeVisible();
+  await expect(crew.getByRole("heading", { name: "Pendientes" })).toBeVisible();
   // Sin menú: ni presupuestos, ni clientes, ni el "+".
   await expect(crew.getByRole("navigation", { name: "Principal" })).toHaveCount(0);
   await expect(crew.getByRole("button", { name: "Crear" })).toHaveCount(0);

@@ -58,6 +58,7 @@ from app.modules.production.models import (
 )
 from app.modules.proposals import service as proposals
 from app.modules.proposals.schemas import ProposalIn
+from app.modules.todos import Todo
 from tests.factories import DEFAULT_PASSWORD, Member, add_member, create_org, create_user
 
 
@@ -203,7 +204,13 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
         created_by=owner.user_id,
     )
     package = Package(organization_id=owner.organization_id, name="Paquete ejemplo")
-    s.add_all([hire, task, piece, expense, payment, package])
+    todo = Todo(
+        organization_id=owner.organization_id,
+        title="Pendiente ejemplo",
+        assignee_user_id=owner.user_id,
+        created_by=owner.user_id,
+    )
+    s.add_all([hire, task, piece, expense, payment, package, todo])
     s.flush()
     # Un avance de la pieza (solo nota: sin archivo en el storage).
     progress = PieceProgress(
@@ -243,6 +250,7 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
     s.flush()
     return {
         "package_id": package.id,
+        "todo_id": todo.id,
         "expense_id": expense.id,
         "payment_id": payment.id,
         "event_supplier_id": hire.id,
@@ -302,6 +310,7 @@ PARAM_FACTORIES: dict[str, Callable[[OrgWorld], UUID | int]] = {
     "payment_id": lambda w: w.ids["payment_id"],
     "order_id": lambda w: w.ids["order_id"],
     "package_id": lambda w: w.ids["package_id"],
+    "todo_id": lambda w: w.ids["todo_id"],
 }
 
 Body = dict[str, Any] | Callable[[OrgWorld], dict[str, Any]]
@@ -403,6 +412,8 @@ SAMPLE_BODIES: dict[tuple[str, str], Body] = {
     ("PATCH", "/api/v1/pieces/{piece_id}"): {"status": "IN_WORKSHOP"},
     ("PATCH", "/api/v1/my-work/pieces/{piece_id}"): {"status": "IN_WORKSHOP"},
     ("PATCH", "/api/v1/my-work/tasks/{task_id}"): {"status": "DONE"},
+    ("POST", "/api/v1/todos"): {"title": "Llamar al catering", "priority": "URGENT"},
+    ("PATCH", "/api/v1/todos/{todo_id}"): {"done": True},
     ("POST", "/api/v1/pieces/{piece_id}/updates"): {"note": "Letras cortadas"},
     ("POST", "/api/v1/activity/seen"): {},
     ("POST", "/api/v1/events/{event_id}/expected-files"): {"title": "Seguro", "category": "ADMIN"},

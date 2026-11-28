@@ -27,7 +27,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Inicio", icon: Home },
-  { href: "/my-work", label: "Mis tareas", icon: ClipboardCheck },
+  { href: "/my-work", label: "Pendientes", icon: ClipboardCheck },
   { href: "/activity", label: "Actividad", icon: Activity },
   { href: "/files", label: "Archivos", icon: FolderOpen },
   { href: "/events", label: "Eventos", icon: CalendarDays },
@@ -43,7 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 /**
  * Barra inferior en mobile: 2 destinos, el botón central, 1 destino y "Más" (una hoja con todas
- * las demás secciones). Cambia según el rol: producción tiene la cámara al medio y "Mis tareas";
+ * las demás secciones). Cambia según el rol: producción tiene la cámara al medio y "Pendientes";
  * lo comercial, "+" y "Presupuestos". Actividad está a un toque en la campanita.
  */
 export interface MobileBar {
