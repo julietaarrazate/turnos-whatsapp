@@ -49,11 +49,14 @@ test("generar propuesta y verla como el cliente, sin datos internos", async ({ p
   await dialog.getByLabel("Forma de pago (opcional)").fill("50 % al confirmar");
   await dialog.getByLabel("Enviar por email a (opcional)").fill("cliente@example.com");
   // Vista previa: se abre el PDF en otra pestaña con lo que se está escribiendo, sin mandar nada.
-  const [previewTab] = await Promise.all([
+  // (El navegador de prueba no muestra PDFs: se controla que se abra la pestaña y llegue el PDF.)
+  const [previewTab, preview] = await Promise.all([
     page.context().waitForEvent("page"),
+    page.waitForResponse((r) => r.url().includes("/proposals/preview")),
     dialog.getByRole("button", { name: "Vista previa" }).click(),
   ]);
-  await expect.poll(() => previewTab.url()).toMatch(/^blob:/);
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toBe("application/pdf");
   await previewTab.close();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel("Presentación (opcional)")).toHaveValue("Gracias por pensar en nosotros.");
