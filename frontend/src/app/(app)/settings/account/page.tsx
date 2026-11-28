@@ -1,4 +1,3 @@
-import { PasskeySettings } from "@/features/account/passkey-settings";
 import { PasswordForm, PinSettings, ProfileForm } from "@/features/account/profile-settings";
 import { PushSettings } from "@/features/account/push-settings";
 
@@ -11,9 +10,6 @@ export default function AccountPage() {
       <ProfileForm />
       <PasswordForm />
       <PinSettings />
-      <div className="max-w-xl rounded-xl border border-line bg-surface p-5">
-        <PasskeySettings />
-      </div>
       <div className="max-w-xl rounded-xl border border-line bg-surface p-5">
         <PushSettings />
       </div>

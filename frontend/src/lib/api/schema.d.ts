@@ -2001,6 +2001,27 @@ export interface paths {
         patch: operations["update_organization_api_v1_organization_patch"];
         trace?: never;
     };
+    "/api/v1/organization/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Branding
+         * @description La plantilla de documentos: logo, color, contacto y textos por defecto.
+         */
+        get: operations["get_branding_api_v1_organization_branding_get"];
+        /** Save Branding */
+        put: operations["save_branding_api_v1_organization_branding_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organization/fiscal": {
         parameters: {
             query?: never;
@@ -3167,6 +3188,39 @@ export interface components {
             items: components["schemas"]["AuditLogOut"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /**
+         * Branding
+         * @description Lo que la productora pone en sus documentos. Todo opcional: sin nada, salen con el nombre
+         *     de la productora y el azul de Handie.
+         */
+        Branding: {
+            /** Address */
+            address?: string | null;
+            /**
+             * Color
+             * @default #2b2fa8
+             */
+            color?: string;
+            /** Email */
+            email?: string | null;
+            /** Footer */
+            footer?: string | null;
+            /** Logo */
+            logo?: string | null;
+            /** Payment Terms */
+            payment_terms?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Terms */
+            terms?: string | null;
+            /**
+             * Valid Days
+             * @default 7
+             */
+            valid_days?: number;
+            /** Website */
+            website?: string | null;
         };
         /**
          * BudgetCreate
@@ -6381,6 +6435,29 @@ export interface components {
             /** Url */
             url: string | null;
         };
+        /**
+         * PublicBranding
+         * @description La plantilla de documentos de la productora al momento de enviar (queda con la propuesta).
+         */
+        PublicBranding: {
+            /** Address */
+            address?: string | null;
+            /**
+             * Color
+             * @default #2b2fa8
+             */
+            color?: string;
+            /** Email */
+            email?: string | null;
+            /** Footer */
+            footer?: string | null;
+            /** Logo */
+            logo?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Website */
+            website?: string | null;
+        };
         /** PublicDecision */
         PublicDecision: {
             /**
@@ -6463,6 +6540,7 @@ export interface components {
         };
         /** PublicSnapshot */
         PublicSnapshot: {
+            branding?: components["schemas"]["PublicBranding"] | null;
             /** Budget Number */
             budget_number: number;
             client: components["schemas"]["PublicParty"];
@@ -11499,6 +11577,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_branding_api_v1_organization_branding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+        };
+    };
+    save_branding_api_v1_organization_branding_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Branding"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
                 };
             };
             /** @description Validation Error */

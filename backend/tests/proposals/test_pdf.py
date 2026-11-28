@@ -53,8 +53,9 @@ def test_public_pdf_has_the_link_content_and_nothing_internal() -> None:
     number = created["proposal"]["number"]
     assert f'filename="propuesta-{number}.pdf"' in response.headers["content-disposition"]
     content = _text(response.content)
-    for expected in (f"Propuesta #{number}", "Cliente ejemplo", "$ 1.694,00", "50 % al confirmar"):
-        assert expected in content
+    expected = (f"PROPUESTA Nº {number}", "Cliente ejemplo", "$ 1.694,00", "50 % al confirmar")
+    for piece in (*expected, "Hecho con Handie"):
+        assert piece in content
     # Costo (1.000), markup (40 %) y proveedor no aparecen en ningún lado.
     for internal in ("1.000,00", "1000", "Proveedor ejemplo", "40 %", "0,4"):
         assert internal not in content

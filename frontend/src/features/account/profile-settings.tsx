@@ -200,8 +200,7 @@ export function PinSettings() {
         </span>
       </div>
       <p className="text-sm text-ink-muted">
-        Pide un PIN de 4 números si minimizás la app más de un minuto o pasan 5 minutos sin usarla. La sesión se mantiene. Si el teléfono
-        tiene huella o cara activada (más abajo), también sirve para destrabar.
+        Pide un PIN de 4 números si minimizás la app más de un minuto o pasan 5 minutos sin usarla. La sesión se mantiene.
       </p>
       <div className="flex flex-wrap gap-2">
         {enabled ? (

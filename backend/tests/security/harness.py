@@ -324,6 +324,7 @@ _JPEG = {"filename": "ticket.jpg", "file_base64": b64encode(b"\xff\xd8\xff" + by
 SAMPLE_BODIES: dict[tuple[str, str], Body] = {
     ("PATCH", "/api/v1/organization"): {"name": "Nuevo nombre"},
     ("PATCH", "/api/v1/organization/fiscal"): {"legal_name": "Productora SA"},
+    ("PUT", "/api/v1/organization/branding"): {"color": "#c2338e", "valid_days": 10},
     ("PATCH", "/api/v1/members/{membership_id}"): {"role": "QUOTER"},
     ("POST", "/api/v1/invitations"): {"email": "nuevo@example.com", "role": "QUOTER"},
     ("POST", "/api/v1/clients"): {"name": "Cliente nuevo"},

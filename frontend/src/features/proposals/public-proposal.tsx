@@ -39,7 +39,12 @@ export function PublicProposalView({ data, token }: { data: PublicProposal; toke
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 px-4 py-8 sm:py-12">
       <header className="flex flex-col gap-1 border-b border-line pb-6">
-        <p className="text-sm font-medium text-accent">{p.organization.name}</p>
+        {p.branding?.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- logo de la productora (data URI del snapshot)
+          <img src={p.branding.logo} alt={p.organization.name} className="mb-2 max-h-14 max-w-48 self-start object-contain" />
+        ) : (
+          <p className="text-sm font-medium text-accent">{p.organization.name}</p>
+        )}
         <h1 className="text-2xl font-semibold tracking-tight">{p.title}</h1>
         <p className="text-sm text-ink-muted">
           Propuesta #{p.proposal_number} para {p.client.name}
@@ -146,6 +151,10 @@ export function PublicProposalView({ data, token }: { data: PublicProposal; toke
       <footer className="mt-auto border-t border-line pt-4 text-xs text-ink-muted">
         {p.organization.legal_name ?? p.organization.name}
         {p.organization.tax_id ? ` · CUIT ${p.organization.tax_id}` : ""} · Presupuesto #{p.budget_number} v{p.version_no}
+        {p.branding?.email || p.branding?.phone ? (
+          <span className="block">{[p.branding?.phone, p.branding?.email].filter(Boolean).join(" · ")}</span>
+        ) : null}
+        <span className="mt-2 block text-ink-muted/80">Hecho con Handie</span>
       </footer>
     </main>
   );

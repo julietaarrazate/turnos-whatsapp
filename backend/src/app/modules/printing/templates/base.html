@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}Documento{% endblock %}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 16mm 22mm;
+    @bottom-left { content: element(footer-left); }
+    @bottom-center { content: element(footer-handie); }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font-family: "DejaVu Sans", Arial, sans-serif; font-size: 7.5pt; color: #8a8fa3; }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 9.5pt; color: #1b1d2e; line-height: 1.45; margin: 0; }
+  .brand { color: {{ brand.color }}; }
+  .bar { height: 2.2mm; background: {{ brand.color }}; border-radius: 1mm; margin-bottom: 6mm; }
+  header.doc { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; margin-bottom: 6mm; }
+  header.doc .logo img { max-height: 18mm; max-width: 60mm; }
+  header.doc .logo .name { font-size: 15pt; font-weight: 700; color: {{ brand.color }}; }
+  header.doc .contact { text-align: right; font-size: 8pt; color: #5b5f76; line-height: 1.5; }
+  header.doc .contact strong { color: #1b1d2e; font-size: 8.5pt; }
+  .title { border-left: 1.4mm solid {{ brand.color }}; padding: 1mm 0 1mm 4mm; margin-bottom: 6mm; }
+  .title .kind { text-transform: uppercase; letter-spacing: 0.08em; font-size: 7.5pt; font-weight: 700; color: {{ brand.color }}; margin: 0; }
+  .title h1 { font-size: 17pt; margin: 0.5mm 0 1mm; line-height: 1.2; }
+  .title p { margin: 0.4mm 0; color: #5b5f76; }
+  .meta { display: flex; flex-wrap: wrap; gap: 3mm; margin-bottom: 6mm; }
+  .meta div { background: #f4f5fa; border-radius: 2mm; padding: 2mm 3.5mm; font-size: 8pt; }
+  .meta span { display: block; color: #5b5f76; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.05em; }
+  .meta b { font-size: 9pt; }
+  h2 { font-size: 10.5pt; margin: 5mm 0 1.5mm; color: {{ brand.color }}; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #5b5f76; border-bottom: 1.2px solid {{ brand.color }}; padding: 1.5mm 0; }
+  th.num, td.num { text-align: right; white-space: nowrap; padding-left: 4mm; }
+  td { padding: 2mm 0; border-bottom: 1px solid #eceef5; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  .muted { color: #5b5f76; }
+  .small { font-size: 8pt; }
+  .pre { white-space: pre-line; }
+  .box { border: 1px solid #e3e5ef; border-radius: 2.5mm; padding: 3mm 4mm; page-break-inside: avoid; }
+  .totals { margin-left: auto; width: 80mm; margin-top: 4mm; }
+  .totals div { display: flex; justify-content: space-between; padding: 0.7mm 0; }
+  .totals .grand { border-top: 1.2px solid {{ brand.color }}; margin-top: 1.5mm; padding-top: 2mm; font-weight: 700; font-size: 12pt; color: {{ brand.color }}; }
+  .footer-left { position: running(footer-left); font-size: 7.5pt; color: #8a8fa3; }
+  .footer-handie { position: running(footer-handie); font-size: 7.5pt; color: #8a8fa3; }
+  .footer-handie img { height: 3.6mm; vertical-align: -0.9mm; margin-right: 1mm; }
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<div class="footer-left">{{ brand.footer or (org.legal_name or org.name) }}{% if not brand.footer and org.tax_id %} · CUIT {{ org.tax_id }}{% endif %}</div>
+<div class="footer-handie"><img src="handie-mark.svg" alt="">Hecho con Handie</div>
+
+<div class="bar"></div>
+<header class="doc">
+  <div class="logo">
+    {% if brand.logo %}<img src="{{ brand.logo }}" alt="{{ org.name }}">{% else %}<div class="name">{{ org.name }}</div>{% endif %}
+  </div>
+  <div class="contact">
+    <strong>{{ org.legal_name or org.name }}</strong><br>
+    {% if org.tax_id %}CUIT {{ org.tax_id }}<br>{% endif %}
+    {% if brand.address %}{{ brand.address }}<br>{% endif %}
+    {% if brand.phone %}{{ brand.phone }}{% if brand.email %} · {% endif %}{% endif %}{% if brand.email %}{{ brand.email }}{% endif %}{% if brand.phone or brand.email %}<br>{% endif %}
+    {% if brand.website %}{{ brand.website }}{% endif %}
+  </div>
+</header>
+
+{% block content %}{% endblock %}
+</body>
+</html>

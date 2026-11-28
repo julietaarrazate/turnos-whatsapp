@@ -50,6 +50,18 @@ class PublicOrganization(_Public):
     tax_id: str | None
 
 
+class PublicBranding(_Public):
+    """La plantilla de documentos de la productora al momento de enviar (queda con la propuesta)."""
+
+    logo: str | None = None
+    color: str = "#2b2fa8"
+    email: str | None = None
+    phone: str | None = None
+    website: str | None = None
+    address: str | None = None
+    footer: str | None = None
+
+
 class PublicEvent(_Public):
     name: str | None
     start_date: str | None
@@ -75,6 +87,7 @@ class PublicSnapshot(_Public):
     valid_until: str
     terms: str | None
     payment_terms: str | None
+    branding: PublicBranding | None = None  # propuestas viejas: sin plantilla
 
 
 class PublicDecision(_Public):

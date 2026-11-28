@@ -649,6 +649,120 @@
         "title": "AuditLogPage",
         "type": "object"
       },
+      "Branding": {
+        "description": "Lo que la productora pone en sus documentos. Todo opcional: sin nada, salen con el nombre\nde la productora y el azul de Handie.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "color": {
+            "default": "#2b2fa8",
+            "title": "Color",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "footer": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footer"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo"
+          },
+          "payment_terms": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Terms"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms"
+          },
+          "valid_days": {
+            "default": 7,
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Valid Days",
+            "type": "integer"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "Branding",
+        "type": "object"
+      },
       "BudgetCreate": {
         "description": "B-01: presupuesto para un evento existente o creando el evento (y el cliente) en el\nmismo paso.",
         "properties": {
@@ -10885,6 +10999,85 @@
         "title": "PublicApproval",
         "type": "object"
       },
+      "PublicBranding": {
+        "additionalProperties": false,
+        "description": "La plantilla de documentos de la productora al momento de enviar (queda con la propuesta).",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "color": {
+            "default": "#2b2fa8",
+            "title": "Color",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "footer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footer"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "title": "PublicBranding",
+        "type": "object"
+      },
       "PublicDecision": {
         "additionalProperties": false,
         "properties": {
@@ -11207,6 +11400,16 @@
       "PublicSnapshot": {
         "additionalProperties": false,
         "properties": {
+          "branding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicBranding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "budget_number": {
             "title": "Budget Number",
             "type": "integer"
@@ -20392,6 +20595,67 @@
         "summary": "Update Organization",
         "tags": [
           "organization"
+        ]
+      }
+    },
+    "/api/v1/organization/branding": {
+      "get": {
+        "description": "La plantilla de documentos: logo, color, contacto y textos por defecto.",
+        "operationId": "get_branding_api_v1_organization_branding_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Branding"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Branding",
+        "tags": [
+          "documents"
+        ]
+      },
+      "put": {
+        "operationId": "save_branding_api_v1_organization_branding_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Branding"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Branding"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Branding",
+        "tags": [
+          "documents"
         ]
       }
     },

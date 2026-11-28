@@ -21,6 +21,7 @@ from app.modules import (
     organizations,
     platform,
     pricing,
+    printing,
     production,
     proposals,
     push,
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(push.router)
     app.include_router(platform.router)
     app.include_router(platform.signup_router)
+    app.include_router(printing.router)
     push.install()
     return app
 
