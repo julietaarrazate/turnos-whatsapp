@@ -266,6 +266,40 @@ def _deliver_one(db: AppSession, organization_id: UUID, entry_id: UUID) -> None:
             db.delete(subscription)
 
 
+def send_to(db: AppSession, user_ids: set[UUID], payload: Message) -> int:
+    """Un aviso a los dispositivos de estas personas (recordatorios, algo asignado). Devuelve a
+    cuántas personas les llegó a al menos un dispositivo."""
+    if not user_ids:
+        return 0
+    subscriptions = (
+        db.execute(select(PushSubscription).where(PushSubscription.user_id.in_(user_ids)))
+        .scalars()
+        .all()
+    )
+    if not subscriptions:
+        return 0
+    private_pem = keys(db).private_pem
+    reached: set[UUID] = set()
+    for subscription in subscriptions:
+        if _send(subscription, payload, private_pem):
+            subscription.last_sent_at = utcnow()
+            reached.add(subscription.user_id)
+        else:
+            db.delete(subscription)
+    return len(reached)
+
+
+def with_devices(db: AppSession, user_ids: set[UUID]) -> set[UUID]:
+    """De estas personas, las que tienen algún dispositivo con avisos activados."""
+    if not user_ids:
+        return set()
+    return set(
+        db.execute(
+            select(PushSubscription.user_id).where(PushSubscription.user_id.in_(user_ids))
+        ).scalars()
+    )
+
+
 def send_test(db: AppSession, user_id: UUID) -> int:
     """Un aviso de prueba a los dispositivos de quien lo pide."""
     subscriptions = (

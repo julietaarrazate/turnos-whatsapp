@@ -28,6 +28,9 @@ PUBLIC_ROUTES = {
     "GET /api/v1/public/approvals/{token}",
     "GET /api/v1/public/approvals/{token}/file",
     "POST /api/v1/public/approvals/{token}/decision",
+    # Resumen de la mañana (lo llama GitHub Actions): no devuelve nada, rate limit y cada persona
+    # recibe a lo sumo uno por día (reminder_log), así que llamarlo de más no molesta a nadie.
+    "POST /api/v1/reminders/run",
 }
 
 # Panel de la dueña de la plataforma: 404 para cualquier otra persona (tests/platform_admin).

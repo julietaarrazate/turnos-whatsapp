@@ -426,3 +426,73 @@ def pending_operations(db: AppSession, ctx: TenantContext, today: date) -> list[
 
     order = list(PendingKind)
     return sorted(out, key=lambda p: (order.index(p.kind), p.date or date.max, p.event_number))
+
+
+# --- Para los recordatorios diarios (módulo todos) -------------------------------------------
+
+
+@dataclass(frozen=True)
+class TaskLoad:
+    late: int
+    today: int
+
+
+def open_tasks_by_assignee(
+    db: AppSession, organization_id: UUID, today: date
+) -> dict[UUID, TaskLoad]:
+    """Tareas de eventos activos sin hacer, atrasadas o para hoy, por persona asignada."""
+    rows = db.execute(
+        select(
+            ProductionTask.assignee_user_id,
+            func.count().filter(ProductionTask.due_date < today),
+            func.count().filter(ProductionTask.due_date == today),
+        )
+        .join(Event, Event.id == ProductionTask.event_id)
+        .where(
+            ProductionTask.organization_id == organization_id,
+            ProductionTask.assignee_user_id.is_not(None),
+            ProductionTask.status != TaskStatus.DONE.value,
+            ProductionTask.due_date <= today,
+            Event.organization_id == organization_id,
+            Event.deleted_at.is_(None),
+            Event.status.in_([s.value for s in _ACTIVE_EVENT]),
+        )
+        .group_by(ProductionTask.assignee_user_id)
+    ).all()
+    return {uid: TaskLoad(late, due) for uid, late, due in rows if uid is not None}
+
+
+@dataclass(frozen=True)
+class MountSoon:
+    number: int
+    name: str
+    days_left: int
+    open_tasks: int
+
+
+def mounts_with_open_tasks(
+    db: AppSession, organization_id: UUID, today: date, horizon_days: int = 3
+) -> list[MountSoon]:
+    """Eventos que montan en los próximos días y todavía tienen tareas sin hacer."""
+    rows = db.execute(
+        select(Event.number, Event.name, Event.start_date, Event.setup_days, func.count())
+        .join(ProductionTask, ProductionTask.event_id == Event.id)
+        .where(
+            Event.organization_id == organization_id,
+            Event.deleted_at.is_(None),
+            Event.status.in_([s.value for s in _ACTIVE_EVENT]),
+            Event.start_date.is_not(None),
+            ProductionTask.organization_id == organization_id,
+            ProductionTask.status != TaskStatus.DONE.value,
+        )
+        .group_by(Event.id, Event.number, Event.name, Event.start_date, Event.setup_days)
+    ).all()
+    out = []
+    for number, name, start, setup_days, count in rows:
+        if start is None:
+            continue
+        mount: date = start - timedelta(days=setup_days or 0)
+        days_left = (mount - today).days
+        if 0 <= days_left <= horizon_days:
+            out.append(MountSoon(number, name, days_left, count))
+    return sorted(out, key=lambda m: (m.days_left, m.number))

@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronRight, Flag, Trash2 } from "lucide-react";
+import { BellRing, Check, ChevronRight, Flag, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { currentSubscription, enablePush, pushSupport } from "@/features/account/push";
 import { useSession } from "@/features/auth/session";
 import { EVENTS_KEY } from "@/features/budgets/keys";
 import { dashboardQuery, systemAlerts, thisMonth } from "@/features/dashboard/dashboard";
@@ -325,6 +326,42 @@ function RowItem({ row }: { row: Row }) {
   );
 }
 
+/** Invita a activar los avisos: el resumen de la mañana y lo que te pasan llegan al teléfono. */
+function RemindersOffer() {
+  const [show, setShow] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "denied">("idle");
+  useEffect(() => {
+    let alive = true;
+    if (pushSupport() !== "ok" || Notification.permission === "denied") return;
+    void currentSubscription().then((sub) => alive && setShow(!sub));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!show) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-brand/30 bg-brand/[0.06] p-4">
+      <BellRing className="size-6 shrink-0 text-brand" aria-hidden />
+      <p className="min-w-0 flex-1 text-sm">
+        <span className="font-semibold">Que Handie te avise.</span> Cada mañana, lo atrasado, lo de hoy y lo urgente; y cuando alguien te pasa algo.
+      </p>
+      <Button
+        size="sm"
+        loading={state === "busy"}
+        onClick={() => {
+          setState("busy");
+          void enablePush()
+            .then((r) => (r === "ok" ? setShow(false) : setState("denied")))
+            .catch(() => setState("denied"));
+        }}
+      >
+        Activar avisos
+      </Button>
+      {state === "denied" ? <p className="w-full text-xs text-danger">El teléfono no dio permiso. Podés activarlo desde la configuración del navegador.</p> : null}
+    </div>
+  );
+}
+
 export function Todos() {
   const { me, can } = useSession();
   const today = todayInArgentina();
@@ -379,6 +416,8 @@ export function Todos() {
                 : "Tildá lo que vas terminando."}
         </p>
       </header>
+
+      <RemindersOffer />
 
       <QuickAdd />
 

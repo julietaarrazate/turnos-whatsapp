@@ -2,13 +2,25 @@
 
 from app.modules.production.pieces import EventHealth, events_health
 from app.modules.production.router import public_router, router
-from app.modules.production.service import Pending, PendingKind, pending_operations
+from app.modules.production.service import (
+    MountSoon,
+    Pending,
+    PendingKind,
+    TaskLoad,
+    mounts_with_open_tasks,
+    open_tasks_by_assignee,
+    pending_operations,
+)
 
 __all__ = [
     "EventHealth",
+    "MountSoon",
     "Pending",
     "PendingKind",
+    "TaskLoad",
     "events_health",
+    "mounts_with_open_tasks",
+    "open_tasks_by_assignee",
     "pending_operations",
     "public_router",
     "router",
