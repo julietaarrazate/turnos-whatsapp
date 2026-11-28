@@ -9,6 +9,7 @@ Quién ve qué:
 from datetime import timedelta
 from uuid import UUID
 
+from fastapi import Response
 from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on, insert
 
@@ -26,6 +27,14 @@ from app.modules.chat.schemas import (
     MessageOut,
     MessagePage,
     Person,
+)
+from app.modules.documents import (
+    DocumentKind,
+    DocumentUploadIn,
+    file_response,
+    get_document,
+    upload_audio,
+    upload_image,
 )
 from app.modules.events import Event, EventStatus
 from app.modules.identity import Membership, MembershipStatus, User
@@ -91,6 +100,8 @@ def _out(message: ChatMessage, names: dict[UUID, str], me: UUID) -> MessageOut:
         mentions=[]
         if deleted
         else [Person(user_id=u, name=names[u]) for u in message.mentions if u in names],
+        has_photo=not deleted and message.photo_document_id is not None,
+        has_audio=not deleted and message.audio_document_id is not None,
         created_at=message.created_at,
         mine=mine,
         can_delete=mine and not deleted and utcnow() - message.created_at < DELETE_WINDOW,
@@ -184,16 +195,25 @@ def post_message(
     """Guarda el mensaje. Devuelve también a quiénes avisar (los mencionados que lo ven)."""
     check_channel(db, ctx, body.event_id)
     text = body.body.strip()
-    if not text:
-        raise AppError(422, "empty_message", "Escribí algo")
+    if not text and body.photo is None and body.audio is None:
+        raise AppError(422, "empty_message", "Escribí algo o mandá una foto o un audio")
     allowed = {p.user_id for p in people(db, ctx, body.event_id)}
     mentions = [u for u in dict.fromkeys(body.mentions) if u in allowed]
+    photo_id = audio_id = None
+    if body.photo is not None:
+        upload = DocumentUploadIn(filename=body.photo.filename, file_base64=body.photo.file_base64)
+        photo_id = upload_image(db, ctx, DocumentKind.CHAT_PHOTO, upload).id
+    if body.audio is not None:
+        voice = DocumentUploadIn(filename=body.audio.filename, file_base64=body.audio.file_base64)
+        audio_id = upload_audio(db, ctx, DocumentKind.CHAT_AUDIO, voice).id
     message = ChatMessage(
         organization_id=ctx.organization_id,
         event_id=body.event_id,
         author_user_id=ctx.user_id,
         body=text,
         mentions=mentions,
+        photo_document_id=photo_id,
+        audio_document_id=audio_id,
     )
     db.add(message)
     db.flush()
@@ -297,6 +317,8 @@ def channels(db: AppSession, ctx: TenantContext) -> ChannelsOut:
             ChatMessage.body,
             ChatMessage.deleted_at,
             ChatMessage.created_at,
+            ChatMessage.photo_document_id,
+            ChatMessage.audio_document_id,
             User.name,
         )
         .join(User, User.id == ChatMessage.author_user_id)
@@ -307,7 +329,9 @@ def channels(db: AppSession, ctx: TenantContext) -> ChannelsOut:
     last = {
         row.event_id: LastMessage(
             author_name=row.name,
-            body=None if row.deleted_at else row.body[:140],
+            body=None
+            if row.deleted_at
+            else preview(row.body, row.photo_document_id, row.audio_document_id),
             created_at=row.created_at,
         )
         for row in last_rows
@@ -336,3 +360,29 @@ def channels(db: AppSession, ctx: TenantContext) -> ChannelsOut:
     if allowed is None:
         items.insert(0, channel(None))
     return ChannelsOut(channels=items, unread=sum(c.unread for c in items))
+
+
+def preview(body: str, photo: object, audio: object) -> str:
+    """El texto corto de un mensaje (lista de chats, avisos): con foto o audio se nota."""
+    if body:
+        return body if len(body) <= 140 else body[:139] + "…"
+    return "📷 Foto" if photo is not None else ("🎤 Nota de voz" if audio is not None else "")
+
+
+def attachment(db: AppSession, ctx: TenantContext, message_id: UUID, kind: str) -> Response:
+    """La foto o el audio de un mensaje, para quien ve ese chat."""
+    message = db.execute(
+        select(ChatMessage).where(
+            ChatMessage.id == message_id, ChatMessage.organization_id == ctx.organization_id
+        )
+    ).scalar_one_or_none()
+    if message is None or message.deleted_at is not None:
+        raise not_found()
+    check_channel(db, ctx, message.event_id)
+    if kind == "photo":
+        document_id, document_kind = message.photo_document_id, DocumentKind.CHAT_PHOTO
+    else:
+        document_id, document_kind = message.audio_document_id, DocumentKind.CHAT_AUDIO
+    if document_id is None:
+        raise not_found()
+    return file_response(db, get_document(db, ctx.organization_id, document_id, document_kind))

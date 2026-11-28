@@ -1161,6 +1161,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/messages/{message_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Message Audio
+         * @description La nota de voz de un mensaje (para quien ve ese chat).
+         */
+        get: operations["message_audio_api_v1_chat_messages__message_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/messages/{message_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Message Photo
+         * @description La foto de un mensaje (para quien ve ese chat).
+         */
+        get: operations["message_photo_api_v1_chat_messages__message_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/people": {
         parameters: {
             query?: never;
@@ -4243,7 +4283,7 @@ export interface components {
          * DocumentKind
          * @enum {string}
          */
-        DocumentKind: "RECEIPT" | "PURCHASE_ORDER" | "PROGRESS_PHOTO" | "PIECE_PLAN" | "VOICE_NOTE" | "EVENT_FILE";
+        DocumentKind: "RECEIPT" | "PURCHASE_ORDER" | "PROGRESS_PHOTO" | "PIECE_PLAN" | "VOICE_NOTE" | "EVENT_FILE" | "CHAT_PHOTO" | "CHAT_AUDIO";
         /** DocumentOut */
         DocumentOut: {
             /**
@@ -5547,12 +5587,17 @@ export interface components {
         MembershipStatus: "INVITED" | "ACTIVE" | "DISABLED";
         /** MessageIn */
         MessageIn: {
-            /** Body */
-            body: string;
+            audio?: components["schemas"]["AudioIn"] | null;
+            /**
+             * Body
+             * @default
+             */
+            body?: string;
             /** Event Id */
             event_id?: string | null;
             /** Mentions */
             mentions?: string[];
+            photo?: components["schemas"]["PhotoIn"] | null;
         };
         /** MessageOut */
         MessageOut: {
@@ -5574,6 +5619,10 @@ export interface components {
             created_at: string;
             /** Event Id */
             event_id: string | null;
+            /** Has Audio */
+            has_audio: boolean;
+            /** Has Photo */
+            has_photo: boolean;
             /**
              * Id
              * Format: uuid
@@ -10286,6 +10335,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    message_audio_api_v1_chat_messages__message_id__audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mp4": unknown;
+                    "audio/webm": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    message_photo_api_v1_chat_messages__message_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mp4": unknown;
+                    "audio/webm": unknown;
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

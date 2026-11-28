@@ -16,6 +16,8 @@ class ChatMessage(IdMixin, Base):
     __table_args__ = (
         tenant_unique(),
         tenant_fk("event_id", "events"),
+        tenant_fk("photo_document_id", "documents"),
+        tenant_fk("audio_document_id", "documents"),
         Index("ix_chat_messages_channel", "organization_id", "event_id", "created_at"),
     )
 
@@ -27,6 +29,8 @@ class ChatMessage(IdMixin, Base):
     body: Mapped[str] = mapped_column(Text)
     # A quiénes se mencionó con @ (les llega un aviso al teléfono).
     mentions: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid), default=list, server_default="{}")
+    photo_document_id: Mapped[UUID | None]
+    audio_document_id: Mapped[UUID | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     # Borrado por su autor en los primeros minutos: queda el lugar, sin el texto.
     deleted_at: Mapped[datetime | None]

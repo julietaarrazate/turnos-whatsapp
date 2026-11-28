@@ -16,6 +16,8 @@ class DocumentKind(StrEnum):
     PIECE_PLAN = "PIECE_PLAN"  # plano o diseño de una pieza (PDF o imagen), con versiones
     VOICE_NOTE = "VOICE_NOTE"  # nota de voz de un avance (≤ 1 minuto)
     EVENT_FILE = "EVENT_FILE"  # archivo del evento: brief, manual de marca, render, permiso…
+    CHAT_PHOTO = "CHAT_PHOTO"  # foto mandada en el chat interno
+    CHAT_AUDIO = "CHAT_AUDIO"  # nota de voz mandada en el chat interno (≤ 1 minuto)
 
 
 class Document(IdMixin, Base):
