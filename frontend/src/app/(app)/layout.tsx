@@ -11,14 +11,15 @@ import { errorMessage } from "@/lib/api/client";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const me = useMeQuery();
 
-  if (me.isPending) {
+  // Con lo guardado en el celu (sin señal) se sigue mostrando aunque falle la consulta.
+  if (!me.data && !me.isError) {
     return (
       <div className="flex min-h-dvh items-center justify-center" aria-busy>
         <span className="size-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
       </div>
     );
   }
-  if (me.isError) {
+  if (!me.data) {
     return (
       <div className="mx-auto max-w-sm p-6">
         <Notice tone="error">{errorMessage(me.error)}</Notice>

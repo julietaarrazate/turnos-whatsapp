@@ -192,7 +192,7 @@ def public_file(db: AppSession, raw_token: str) -> Response:
     _, document = _file(db, approval)
     if document is None:
         raise not_found()
-    return file_response(document)
+    return file_response(db, document)
 
 
 def decide(

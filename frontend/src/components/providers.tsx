@@ -1,10 +1,11 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ThemeSync } from "@/features/theme/theme";
 import { ApiError } from "@/lib/api/client";
+import { persistOn, restore } from "@/lib/offline/persist";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -20,6 +21,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
+  // Lo último que se vio queda en el celu (sin plata) para abrir la app sin señal.
+  useEffect(() => {
+    let stop = () => {};
+    void restore(client).finally(() => {
+      stop = persistOn(client);
+    });
+    return () => stop();
+  }, [client]);
   return (
     <QueryClientProvider client={client}>
       <ThemeSync />

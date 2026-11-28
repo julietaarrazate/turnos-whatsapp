@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useSession } from "@/features/auth/session";
 import { ApiError, api, errorMessage, unwrap } from "@/lib/api/client";
+import { enqueue, isNetworkError } from "@/lib/offline/outbox";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { LIVE } from "@/lib/live";
@@ -40,9 +41,11 @@ export function usePieceProgress(pieceId: string) {
   });
 }
 
-export function usePostProgress(onDone: () => void) {
+export function usePostProgress(onDone: (queued: boolean) => void) {
   const queryClient = useQueryClient();
   return useMutation({
+    // Sin señal el pedido igual se intenta: si no sale, queda guardado en el celu (outbox).
+    networkMode: "always",
     mutationFn: async ({
       pieceId,
       note,
@@ -60,20 +63,29 @@ export function usePostProgress(onDone: () => void) {
         if (blob.size > MAX_UPLOAD_BYTES) throw new ApiError(413, "upload_too_large", "La foto pesa más de 10 MB");
         photo = { filename: uploadName(file.name, blob), file_base64: await toBase64(blob) };
       }
-      return unwrap(
-        await api.POST("/api/v1/pieces/{piece_id}/updates", {
-          params: { path: { piece_id: pieceId } },
-          body: {
-            note: note.trim() || null,
-            photo,
-            audio: audio ? { filename: voiceFilename(audio.type), file_base64: await toBase64(audio) } : null,
-          },
-        }),
-      );
+      const body = {
+        note: note.trim() || null,
+        photo,
+        audio: audio ? { filename: voiceFilename(audio.type), file_base64: await toBase64(audio) } : null,
+      };
+      const key = crypto.randomUUID();
+      try {
+        return unwrap(
+          await api.POST("/api/v1/pieces/{piece_id}/updates", {
+            params: { path: { piece_id: pieceId }, header: { "Idempotency-Key": key } },
+            body,
+          }),
+        );
+      } catch (error) {
+        if (!isNetworkError(error)) throw error;
+        const what = [photo ? "foto" : null, audio ? "nota de voz" : null, body.note ? "nota" : null].filter(Boolean).join(" y ");
+        await enqueue({ id: key, path: `/api/v1/pieces/${pieceId}/updates`, body, label: `Avance (${what || "avance"})` });
+        return null;
+      }
     },
-    onSuccess: (_, { pieceId }) => {
-      void queryClient.invalidateQueries({ queryKey: progressKey(pieceId) });
-      onDone();
+    onSuccess: (result, { pieceId }) => {
+      if (result) void queryClient.invalidateQueries({ queryKey: progressKey(pieceId) });
+      onDone(result === null);
     },
   });
 }
@@ -85,7 +97,9 @@ export function ProgressForm({ pieceId, pieceName, onDone }: { pieceId: string; 
   const [file, setFile] = useState<File | null>(null);
   const [audio, setAudio] = useState<Blob | null>(null);
   const [sent, setSent] = useState(false);
-  const post = usePostProgress(() => {
+  const [queued, setQueued] = useState(false);
+  const post = usePostProgress((offline) => {
+    setQueued(offline);
     setNote("");
     setFile(null);
     setAudio(null);
@@ -158,7 +172,11 @@ export function ProgressForm({ pieceId, pieceName, onDone }: { pieceId: string; 
         Enviar avance
       </Button>
       {post.isError ? <Notice tone="error">{errorMessage(post.error)}</Notice> : null}
-      {sent && !post.isPending ? <Notice tone="success">Avance enviado.</Notice> : null}
+      {sent && !post.isPending ? (
+        <Notice tone="success">
+          {queued ? "Sin señal: el avance quedó guardado en el celu y se manda solo cuando vuelva la conexión." : "Avance enviado."}
+        </Notice>
+      ) : null}
     </form>
   );
 }

@@ -1248,6 +1248,26 @@ export interface paths {
         patch: operations["update_supplier_api_v1_event_suppliers__event_supplier_id__patch"];
         trace?: never;
     };
+    "/api/v1/event-suppliers/{event_supplier_id}/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Purchase Order
+         * @description Emitir la orden de compra de un proveedor de la lista de contratación.
+         */
+        post: operations["create_purchase_order_api_v1_event_suppliers__event_supplier_id__purchase_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -1433,6 +1453,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{event_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Event Payments
+         * @description Pagos a cada proveedor y cobros del cliente: pagado, programado y la caja del evento.
+         */
+        get: operations["event_payments_api_v1_events__event_id__payments_get"];
+        put?: never;
+        /**
+         * Create Payment
+         * @description Programar o registrar un pago (seña, saldo) o un cobro al cliente.
+         */
+        post: operations["create_payment_api_v1_events__event_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{event_id}/pieces": {
         parameters: {
             query?: never;
@@ -1485,6 +1529,47 @@ export interface paths {
         get: operations["get_profitability_api_v1_events__event_id__profitability_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Purchase Orders
+         * @description Las órdenes de compra del evento (llevan precios: solo quien ve costos).
+         */
+        get: operations["list_purchase_orders_api_v1_events__event_id__purchase_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/release-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Release Event Files
+         * @description Liberar espacio de un evento cerrado (después de bajar el .zip): borra del storage las
+         *     fotos, notas de voz, planos y archivos subidos. Comprobantes y OC no se tocan.
+         */
+        post: operations["release_event_files_api_v1_events__event_id__release_files_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1546,6 +1631,26 @@ export interface paths {
          * @description Marcar perdido, cancelar o reabrir. Los demás cambios de estado son automáticos.
          */
         post: operations["change_status_api_v1_events__event_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Event Storage
+         * @description Cuánto ocupan las fotos, notas de voz, planos y archivos subidos del evento.
+         */
+        get: operations["event_storage_api_v1_events__event_id__storage_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1910,6 +2015,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Due Payments
+         * @description Lo que falta pagar a proveedores (OUT) o cobrar a clientes (IN), por vencimiento.
+         */
+        get: operations["due_payments_api_v1_payments_due_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Payment
+         * @description Borrar uno programado (uno hecho se anula).
+         */
+        delete: operations["delete_payment_api_v1_payments__payment_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Payment
+         * @description Cambiar uno programado o marcarlo hecho (``paid_on``).
+         */
+        patch: operations["update_payment_api_v1_payments__payment_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/payments/{payment_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Void Payment
+         * @description Anular un pago o cobro hecho por error (queda registrado con el motivo).
+         */
+        post: operations["void_payment_api_v1_payments__payment_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/piece-plans/{plan_id}/file": {
         parameters: {
             query?: never;
@@ -2051,7 +2220,8 @@ export interface paths {
         put?: never;
         /**
          * Add Piece Update
-         * @description Subir un avance: foto y/o nota. Producción, o quien tiene la pieza asignada.
+         * @description Subir un avance: foto y/o nota. Producción, o quien tiene la pieza asignada. Con
+         *     Idempotency-Key no se duplica (los avances guardados sin señal se reenvían solos).
          */
         post: operations["add_piece_update_api_v1_pieces__piece_id__updates_post"];
         delete?: never;
@@ -2475,6 +2645,26 @@ export interface paths {
          * @description Rechazar con motivo.
          */
         post: operations["public_reject_api_v1_public_proposals__token__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Purchase Order
+         * @description Anular una orden emitida (queda registrada con el motivo).
+         */
+        post: operations["cancel_purchase_order_api_v1_purchase_orders__order_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3306,6 +3496,19 @@ export interface components {
             /** Rate */
             rate: string;
         };
+        /** ClientAccount */
+        ClientAccount: {
+            /** Client Name */
+            client_name: string;
+            /** Collected */
+            collected: string;
+            /** Payments */
+            payments: components["schemas"]["PaymentOut"][];
+            /** Pending */
+            pending: string;
+            /** Sale Net */
+            sale_net: string | null;
+        };
         /**
          * ClientHistoryOut
          * @description Historial comercial calculado del cliente (PRODUCT_SPEC §4.2).
@@ -3649,6 +3852,61 @@ export interface components {
             /** Filename */
             filename: string;
         };
+        /** DuePayment */
+        DuePayment: {
+            /** Amount */
+            amount: string;
+            /** Amount Base */
+            amount_base: string;
+            /** Counterparty */
+            counterparty: string;
+            currency: components["schemas"]["ExpenseCurrency"];
+            /** Description */
+            description: string | null;
+            direction: components["schemas"]["PaymentDirection"];
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Name */
+            event_name: string;
+            /** Event Number */
+            event_number: number;
+            /** Fx Rate */
+            fx_rate: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PaymentKind"];
+            method: components["schemas"]["PaymentMethod"] | null;
+            /** Overdue */
+            overdue: boolean;
+            /** Paid On */
+            paid_on: string | null;
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+        };
+        /** DuePaymentsOut */
+        DuePaymentsOut: {
+            direction: components["schemas"]["PaymentDirection"];
+            /** Items */
+            items: components["schemas"]["DuePayment"][];
+            /** Overdue Total */
+            overdue_total: string;
+            /** Total */
+            total: string;
+        };
         /**
          * DuplicateIn
          * @description Copia la última versión a otro evento (existente o nuevo) con costos y reglas actuales.
@@ -3785,12 +4043,46 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** EventPaymentsOut */
+        EventPaymentsOut: {
+            /** Can Collect */
+            can_collect: boolean;
+            /** Can Pay */
+            can_pay: boolean;
+            /** Cash */
+            cash: string | null;
+            client: components["schemas"]["ClientAccount"] | null;
+            /** Paid Out */
+            paid_out: string;
+            /** Pending Out */
+            pending_out: string;
+            /** Suppliers */
+            suppliers: components["schemas"]["SupplierAccount"][];
+        };
         /**
          * EventStatus
          * @description DOMAIN_MODEL §3.1.
          * @enum {string}
          */
         EventStatus: "LEAD" | "QUOTING" | "SENT" | "NEGOTIATION" | "APPROVED" | "IN_PRODUCTION" | "COMPLETED" | "CLOSED" | "LOST" | "CANCELLED";
+        /**
+         * EventStorageOut
+         * @description Cuánto ocupan los archivos subidos del evento y cuánto se liberó.
+         */
+        EventStorageOut: {
+            /** Bytes */
+            bytes: number;
+            /** Can Release */
+            can_release: boolean;
+            /** Closed */
+            closed: boolean;
+            /** Files */
+            files: number;
+            /** Released Bytes */
+            released_bytes: number;
+            /** Released Files */
+            released_files: number;
+        };
         /** EventSummary */
         EventSummary: {
             /** City */
@@ -5176,6 +5468,110 @@ export interface components {
             email: string;
         };
         /**
+         * PaymentDirection
+         * @enum {string}
+         */
+        PaymentDirection: "OUT" | "IN";
+        /**
+         * PaymentIn
+         * @description Un pago a un proveedor (OUT) o un cobro al cliente (IN): programado con vencimiento, ya
+         *     hecho (``paid_on``) o las dos cosas.
+         */
+        PaymentIn: {
+            /** Amount */
+            amount: number | string;
+            /** @default ARS */
+            currency?: components["schemas"]["ExpenseCurrency"];
+            /** Description */
+            description?: string | null;
+            direction: components["schemas"]["PaymentDirection"];
+            /** Due Date */
+            due_date?: string | null;
+            /** Fx Rate */
+            fx_rate?: number | string | null;
+            /** @default OTHER */
+            kind?: components["schemas"]["PaymentKind"];
+            method?: components["schemas"]["PaymentMethod"] | null;
+            /** Paid On */
+            paid_on?: string | null;
+            /** Supplier Id */
+            supplier_id?: string | null;
+        };
+        /**
+         * PaymentKind
+         * @enum {string}
+         */
+        PaymentKind: "DEPOSIT" | "BALANCE" | "OTHER";
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "TRANSFER" | "CASH" | "CHECK" | "CARD" | "OTHER";
+        /** PaymentOut */
+        PaymentOut: {
+            /** Amount */
+            amount: string;
+            /** Amount Base */
+            amount_base: string;
+            currency: components["schemas"]["ExpenseCurrency"];
+            /** Description */
+            description: string | null;
+            direction: components["schemas"]["PaymentDirection"];
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Fx Rate */
+            fx_rate: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PaymentKind"];
+            method: components["schemas"]["PaymentMethod"] | null;
+            /** Overdue */
+            overdue: boolean;
+            /** Paid On */
+            paid_on: string | null;
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+        };
+        /**
+         * PaymentUpdate
+         * @description Cambios a un pago programado, o marcarlo hecho (``paid_on``). Uno ya hecho no se edita:
+         *     se anula.
+         */
+        PaymentUpdate: {
+            /** Amount */
+            amount?: number | string | null;
+            currency?: components["schemas"]["ExpenseCurrency"] | null;
+            /** Description */
+            description?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Fx Rate */
+            fx_rate?: number | string | null;
+            kind?: components["schemas"]["PaymentKind"] | null;
+            method?: components["schemas"]["PaymentMethod"] | null;
+            /** Paid On */
+            paid_on?: string | null;
+        };
+        /** PaymentVoid */
+        PaymentVoid: {
+            /** Reason */
+            reason: string;
+        };
+        /**
          * PendingKind
          * @enum {string}
          */
@@ -6073,6 +6469,94 @@ export interface components {
             /** Total */
             total: string;
         };
+        /** PurchaseOrderCancel */
+        PurchaseOrderCancel: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * PurchaseOrderIn
+         * @description Datos que se suman a lo de la lista de contratación. Sin indicar, la entrega es el primer
+         *     día de armado en el lugar del evento y el total, el costo presupuestado.
+         */
+        PurchaseOrderIn: {
+            /** Delivery Date */
+            delivery_date?: string | null;
+            /** Delivery Place */
+            delivery_place?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Payment Terms */
+            payment_terms?: string | null;
+            /** Total */
+            total?: number | string | null;
+        };
+        /** PurchaseOrderItem */
+        PurchaseOrderItem: {
+            /** Cost Total */
+            cost_total: string;
+            /** Days */
+            days: number;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit Code */
+            unit_code: string;
+        };
+        /** PurchaseOrderOut */
+        PurchaseOrderOut: {
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /** Delivery Date */
+            delivery_date: string | null;
+            /** Delivery Place */
+            delivery_place: string | null;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Name */
+            event_name: string;
+            /** Event Number */
+            event_number: number;
+            /**
+             * Event Supplier Id
+             * Format: uuid
+             */
+            event_supplier_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PurchaseOrderItem"][];
+            /** Notes */
+            notes: string | null;
+            /** Number */
+            number: number;
+            /** Payment Terms */
+            payment_terms: string | null;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Total */
+            total: string;
+        };
         /** PushEndpointIn */
         PushEndpointIn: {
             /** Endpoint */
@@ -6390,6 +6874,21 @@ export interface components {
             used: number;
             /** Warn */
             warn: boolean;
+        };
+        /** SupplierAccount */
+        SupplierAccount: {
+            /** Budgeted Cost */
+            budgeted_cost: string | null;
+            /** Paid */
+            paid: string;
+            /** Payments */
+            payments: components["schemas"]["PaymentOut"][];
+            /** Pending */
+            pending: string;
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string;
         };
         /** SupplierContactIn */
         SupplierContactIn: {
@@ -9424,6 +9923,41 @@ export interface operations {
             };
         };
     };
+    create_purchase_order_api_v1_event_suppliers__event_supplier_id__purchase_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_supplier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_events_api_v1_events_get: {
         parameters: {
             query?: {
@@ -9855,6 +10389,74 @@ export interface operations {
             };
         };
     };
+    event_payments_api_v1_events__event_id__payments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_payment_api_v1_events__event_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_pieces_api_v1_events__event_id__pieces_get: {
         parameters: {
             query?: never;
@@ -9983,6 +10585,68 @@ export interface operations {
             };
         };
     };
+    list_purchase_orders_api_v1_events__event_id__purchase_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_event_files_api_v1_events__event_id__release_files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventStorageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reopen_api_v1_events__event_id__reopen_post: {
         parameters: {
             query?: never;
@@ -10071,6 +10735,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    event_storage_api_v1_events__event_id__storage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventStorageOut"];
                 };
             };
             /** @description Validation Error */
@@ -10916,6 +11611,138 @@ export interface operations {
             };
         };
     };
+    due_payments_api_v1_payments_due_get: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["PaymentDirection"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuePaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_payment_api_v1_payments__payment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_payment_api_v1_payments__payment_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_payment_api_v1_payments__payment_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentVoid"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPaymentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_piece_plan_file_api_v1_piece_plans__plan_id__file_get: {
         parameters: {
             query?: never;
@@ -11193,7 +12020,9 @@ export interface operations {
     add_piece_update_api_v1_pieces__piece_id__updates_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 piece_id: string;
             };
@@ -12147,6 +12976,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_purchase_order_api_v1_purchase_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderOut"];
                 };
             };
             /** @description Validation Error */

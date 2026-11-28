@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext } from "react";
 
 import { api, unwrap } from "@/lib/api/client";
+import { clearOutbox, flush, pending } from "@/lib/offline/outbox";
+import { forgetCache } from "@/lib/offline/persist";
 
 import { useSessionKeepAlive } from "./keep-alive";
 import type { Me } from "@/lib/api/types";
@@ -73,8 +75,15 @@ export function SessionProvider({ me, children }: { me: Me; children: React.Reac
   );
 
   const logout = useCallback(async () => {
+    // Lo anotado sin señal se intenta mandar antes de salir; si no se puede, se avisa.
+    await flush();
+    const left = (await pending()).length;
+    if (left && !window.confirm(`Hay ${left} cosa(s) anotadas sin señal que todavía no se mandaron. Si cerrás sesión se pierden. ¿Salir igual?`)) {
+      return;
+    }
     await api.POST("/api/v1/auth/logout");
     queryClient.clear();
+    await Promise.all([forgetCache(), clearOutbox()]);
     router.replace("/login");
   }, [queryClient, router]);
 

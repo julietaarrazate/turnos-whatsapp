@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 
 import { CommandPalette } from "./command-palette";
 import { ActivityBell } from "@/features/activity/bell";
+import { OfflineBar } from "@/features/offline/offline-bar";
 import { QuickPhotoDialog } from "@/features/pieces/quick-photo";
 import { ShareApp } from "@/features/share/share-app";
 import { ThemePicker } from "@/features/theme/theme";
@@ -94,6 +95,7 @@ function CrewShell({ children }: { children: React.ReactNode }) {
       </header>
       <AppLock />
       <main className="mx-auto w-full max-w-2xl px-4 pt-6 pb-10">
+        <OfflineBar />
         <PasskeyOffer />
         {children}
       </main>
@@ -118,7 +120,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
   const inMore = extra.some((item) => isActive(pathname, item.href));
   const byHref = (href: string) => NAV_ITEMS.find((item) => item.href === href)!;
   const [photo, setPhoto] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<false | "sent" | "queued">(false);
   const canPhoto = can("production.manage");
   useEffect(() => {
     if (!sent) return;
@@ -298,6 +300,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
 
       <AppLock />
       <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pb-10">
+        <OfflineBar />
         <PasskeyOffer />
         {children}
       </main>
@@ -456,13 +459,13 @@ function FullShell({ children }: { children: React.ReactNode }) {
         </ul>
       </dialog>
 
-      {canPhoto ? <QuickPhotoDialog open={photo} onClose={() => setPhoto(false)} onSent={() => setSent(true)} /> : null}
+      {canPhoto ? <QuickPhotoDialog open={photo} onClose={() => setPhoto(false)} onSent={(queued) => setSent(queued ? "queued" : "sent")} /> : null}
       {sent ? (
         <p
           role="status"
           className="fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 rounded-xl bg-ink px-4 py-3 text-center text-sm font-semibold text-surface shadow-lg lg:inset-x-auto lg:right-6 lg:bottom-6"
         >
-          Avance enviado
+          {sent === "queued" ? "Sin señal: el avance se manda cuando vuelva la conexión" : "Avance enviado"}
         </p>
       ) : null}
 

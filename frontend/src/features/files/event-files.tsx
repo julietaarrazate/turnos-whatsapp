@@ -29,6 +29,8 @@ import { formatDate, formatDateTime } from "@/lib/format/date";
 import { MAX_DOC_BYTES, TOO_HEAVY, shrinkImage, toBase64, uploadName } from "@/lib/files";
 import { LIVE } from "@/lib/live";
 
+import { ReleaseSpace } from "./release-space";
+
 type Item = Schemas["FileItem"];
 type Category = Schemas["FileCategory"];
 
@@ -553,6 +555,7 @@ export function EventFiles({ eventId }: { eventId: string }) {
           />
         ) : null
       ) : null}
+      <ReleaseSpace eventId={eventId} />
       {groups.length === 0 ? (
         <p className="rounded-xl border border-line bg-surface p-6 text-sm text-ink-muted">
           Todavía no hay archivos. Subí el brief o el manual de marca, o pegá el link de la carpeta de Drive.

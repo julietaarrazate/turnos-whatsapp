@@ -220,6 +220,7 @@ const TABS: { segment: string; label: string; permission?: Permission }[] = [
   { segment: "/production", label: "Producción" },
   { segment: "/run-sheet", label: "Hoja de ruta" },
   { segment: "/expenses", label: "Gastos", permission: "cost.view" }, // los gastos son costos
+  { segment: "/payments", label: "Pagos y cobros", permission: "cost.view" },
   { segment: "/profitability", label: "Rentabilidad", permission: "margin.view" },
 ];
 

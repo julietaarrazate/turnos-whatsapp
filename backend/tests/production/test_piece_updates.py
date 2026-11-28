@@ -199,3 +199,16 @@ def test_heavy_plans_go_to_drive_and_the_daily_brake(monkeypatch: pytest.MonkeyP
 
     monkeypatch.setattr(get_settings(), "storage_quota_bytes", usage["used"])
     assert _ok(production.get("/api/v1/documents/storage"))["warn"] is True
+
+
+def test_same_update_sent_twice_with_its_key_is_saved_once() -> None:
+    """Un avance guardado sin señal se reenvía solo: con la misma clave no se duplica."""
+    world = build_org("a")
+    production = logged_in(world.members[Role.PRODUCTION])
+    path = f"/api/v1/pieces/{world.ids['piece_id']}/updates"
+    headers = {"Idempotency-Key": "avance-offline-1"}
+    first = _ok(production.post(path, json={"note": "Pintada"}, headers=headers), 201)
+    again = _ok(production.post(path, json={"note": "Pintada"}, headers=headers), 201)
+    assert again["id"] == first["id"]
+    notes = [u["note"] for u in _ok(production.get(path)) if u["note"] == "Pintada"]
+    assert notes == ["Pintada"]

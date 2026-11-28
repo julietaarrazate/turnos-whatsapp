@@ -6,7 +6,12 @@ from pydantic import BaseModel, Field
 
 from app.modules.documents import DocumentOut
 from app.modules.events import EventStatus
-from app.modules.finance.models import ExpenseCurrency
+from app.modules.finance.models import (
+    ExpenseCurrency,
+    PaymentDirection,
+    PaymentKind,
+    PaymentMethod,
+)
 
 Money = Decimal
 
@@ -127,3 +132,100 @@ class ProfitabilityOut(BaseModel):
     cost_delta: Money | None
     cost_delta_rate: Decimal | None
     expenses_count: int
+
+
+# --- Pagos a proveedores y cobros al cliente --------------------------------------------
+
+
+class PaymentIn(BaseModel):
+    """Un pago a un proveedor (OUT) o un cobro al cliente (IN): programado con vencimiento, ya
+    hecho (``paid_on``) o las dos cosas."""
+
+    direction: PaymentDirection
+    supplier_id: UUID | None = None  # solo pagos (OUT)
+    kind: PaymentKind = PaymentKind.OTHER
+    description: str | None = Field(default=None, max_length=200)
+    amount: Money = Field(gt=Decimal(0), max_digits=16, decimal_places=2)
+    currency: ExpenseCurrency = ExpenseCurrency.ARS
+    fx_rate: Decimal | None = Field(default=None, gt=Decimal(0), max_digits=14, decimal_places=6)
+    due_date: date | None = None
+    paid_on: date | None = None
+    method: PaymentMethod | None = None
+
+
+class PaymentUpdate(BaseModel):
+    """Cambios a un pago programado, o marcarlo hecho (``paid_on``). Uno ya hecho no se edita:
+    se anula."""
+
+    kind: PaymentKind | None = None
+    description: str | None = Field(default=None, max_length=200)
+    amount: Money | None = Field(default=None, gt=Decimal(0), max_digits=16, decimal_places=2)
+    currency: ExpenseCurrency | None = None
+    fx_rate: Decimal | None = Field(default=None, gt=Decimal(0), max_digits=14, decimal_places=6)
+    due_date: date | None = None
+    paid_on: date | None = None
+    method: PaymentMethod | None = None
+
+
+class PaymentVoid(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class PaymentOut(BaseModel):
+    id: UUID
+    event_id: UUID
+    direction: PaymentDirection
+    supplier_id: UUID | None
+    supplier_name: str | None
+    kind: PaymentKind
+    description: str | None
+    amount: Money
+    currency: ExpenseCurrency
+    fx_rate: Decimal
+    amount_base: Money  # en pesos
+    due_date: date | None
+    paid_on: date | None
+    method: PaymentMethod | None
+    overdue: bool  # vencido y sin pagar
+    voided_at: datetime | None
+    void_reason: str | None
+
+
+class SupplierAccount(BaseModel):
+    supplier_id: UUID | None  # None: pagos sin proveedor
+    supplier_name: str
+    budgeted_cost: Money | None  # lo presupuestado en la versión aceptada (sin IVA si es RI)
+    paid: Money  # pagado, en pesos
+    pending: Money  # programado y sin pagar, en pesos
+    payments: list[PaymentOut]
+
+
+class ClientAccount(BaseModel):
+    client_name: str
+    sale_net: Money | None  # venta de la versión aceptada, sin IVA
+    collected: Money  # cobrado, en pesos
+    pending: Money  # programado y sin cobrar, en pesos
+    payments: list[PaymentOut]
+
+
+class EventPaymentsOut(BaseModel):
+    suppliers: list[SupplierAccount]
+    paid_out: Money
+    pending_out: Money
+    client: ClientAccount | None  # solo con margin.view
+    cash: Money | None  # cobrado - pagado (solo con margin.view)
+    can_pay: bool  # puede cargar pagos a proveedores
+    can_collect: bool  # puede cargar cobros del cliente
+
+
+class DuePayment(PaymentOut):
+    event_number: int
+    event_name: str
+    counterparty: str  # proveedor o cliente
+
+
+class DuePaymentsOut(BaseModel):
+    direction: PaymentDirection
+    items: list[DuePayment]
+    total: Money  # en pesos
+    overdue_total: Money

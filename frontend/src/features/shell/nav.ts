@@ -11,6 +11,7 @@ import {
   Package,
   Settings,
   Truck,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,6 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/catalog", label: "Catálogo", icon: Package },
   { href: "/clients", label: "Clientes", icon: Building2 },
   { href: "/suppliers", label: "Proveedores", icon: Truck },
+  { href: "/accounts", label: "Cuentas", icon: Wallet },
   { href: "/reports", label: "Reportes", icon: BarChart3 },
   { href: "/settings", label: "Configuración", icon: Settings },
 ];

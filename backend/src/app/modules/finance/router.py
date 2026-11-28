@@ -7,8 +7,19 @@ from app.core.db import DbSession
 from app.core.idempotency import run_idempotent
 from app.core.permissions import Permission
 from app.modules.auth import TenantContext, require
-from app.modules.finance import service
-from app.modules.finance.schemas import ExpenseIn, ExpensesOut, ExpenseUpdate, ProfitabilityOut
+from app.modules.finance import payments, service
+from app.modules.finance.models import PaymentDirection
+from app.modules.finance.schemas import (
+    DuePaymentsOut,
+    EventPaymentsOut,
+    ExpenseIn,
+    ExpensesOut,
+    ExpenseUpdate,
+    PaymentIn,
+    PaymentUpdate,
+    PaymentVoid,
+    ProfitabilityOut,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["finance"])
 
@@ -70,3 +81,64 @@ def get_receipt(expense_id: UUID, ctx: CostView, db: DbSession) -> Response:
 def get_profitability(event_id: UUID, ctx: Margins, db: DbSession) -> ProfitabilityOut:
     """Rentabilidad estimada vs real (ganancia y margen: solo quien ve márgenes)."""
     return service.get_profitability(db, ctx, event_id)
+
+
+# --- Pagos a proveedores y cobros al cliente --------------------------------------------
+# Los pagos los ve quien ve costos; los cobros y la caja, quien además ve márgenes (se filtra
+# adentro). Cargar: pagos, quien carga gastos; cobros, quien decide propuestas (se verifica
+# adentro según la dirección).
+
+
+@router.get("/events/{event_id}/payments")
+def event_payments(event_id: UUID, ctx: CostView, db: DbSession) -> EventPaymentsOut:
+    """Pagos a cada proveedor y cobros del cliente: pagado, programado y la caja del evento."""
+    return payments.event_payments(db, ctx, event_id)
+
+
+@router.post("/events/{event_id}/payments", status_code=status.HTTP_201_CREATED)
+def create_payment(
+    event_id: UUID,
+    body: PaymentIn,
+    ctx: Edit,
+    db: DbSession,
+    idempotency_key: IdempotencyKey = None,
+) -> EventPaymentsOut:
+    """Programar o registrar un pago (seña, saldo) o un cobro al cliente."""
+    return run_idempotent(
+        db,
+        organization_id=ctx.organization_id,
+        user_id=ctx.user_id,
+        key=idempotency_key,
+        scope="payment.create",
+        payload={"event_id": str(event_id), **body.model_dump(mode="json")},
+        model=EventPaymentsOut,
+        run=lambda: payments.create(db, ctx, event_id, body),
+    )
+
+
+@router.patch("/payments/{payment_id}")
+def update_payment(
+    payment_id: UUID, body: PaymentUpdate, ctx: Edit, db: DbSession
+) -> EventPaymentsOut:
+    """Cambiar uno programado o marcarlo hecho (``paid_on``)."""
+    return payments.update(db, ctx, payment_id, body)
+
+
+@router.delete("/payments/{payment_id}")
+def delete_payment(payment_id: UUID, ctx: Edit, db: DbSession) -> EventPaymentsOut:
+    """Borrar uno programado (uno hecho se anula)."""
+    return payments.delete(db, ctx, payment_id)
+
+
+@router.post("/payments/{payment_id}/void")
+def void_payment(payment_id: UUID, body: PaymentVoid, ctx: Edit, db: DbSession) -> EventPaymentsOut:
+    """Anular un pago o cobro hecho por error (queda registrado con el motivo)."""
+    return payments.void(db, ctx, payment_id, body)
+
+
+@router.get("/payments/due")
+def due_payments(
+    ctx: CostView, db: DbSession, direction: PaymentDirection = PaymentDirection.OUT
+) -> DuePaymentsOut:
+    """Lo que falta pagar a proveedores (OUT) o cobrar a clientes (IN), por vencimiento."""
+    return payments.due(db, ctx, direction)

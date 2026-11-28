@@ -11,6 +11,7 @@ import { EVENTS_KEY } from "@/features/budgets/keys";
 import { IVA_OPTIONS, useCategories } from "@/features/catalog/shared";
 import { ACCEPT, AttachmentField, AttachmentLink, type UploadedDocument, useUpload } from "@/features/documents/attachment";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
+import { enqueue, isNetworkError } from "@/lib/offline/outbox";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDay } from "@/lib/format/date";
@@ -60,7 +61,15 @@ function RowLine({ row }: { row: Row }) {
   );
 }
 
-function ExpenseForm({ id, data, onSaved }: { id: string; data: Expenses; onSaved: (feedback: string) => void }) {
+function ExpenseForm({
+  id,
+  data,
+  onSaved,
+}: {
+  id: string;
+  data: Pick<Expenses, "lines" | "receipts_enabled">;
+  onSaved: (feedback: string) => void;
+}) {
   const queryClient = useQueryClient();
   const categories = useCategories();
   const [key, setKey] = useState(newKey);
@@ -71,14 +80,36 @@ function ExpenseForm({ id, data, onSaved }: { id: string; data: Expenses; onSave
   const [receipt, setReceipt] = useState<UploadedDocument | null>(null);
   const upload = useUpload("receipts", setReceipt);
   const create = useMutation({
-    mutationFn: async (body: Schemas["ExpenseIn"]) =>
-      unwrap(
-        await api.POST("/api/v1/events/{event_id}/expenses", {
-          params: { path: { event_id: id }, header: { "Idempotency-Key": key } },
+    // Sin señal el pedido igual se intenta: si no sale, el gasto queda guardado en el celu.
+    networkMode: "always",
+    mutationFn: async (body: Schemas["ExpenseIn"]) => {
+      try {
+        return unwrap(
+          await api.POST("/api/v1/events/{event_id}/expenses", {
+            params: { path: { event_id: id }, header: { "Idempotency-Key": key } },
+            body,
+          }),
+        );
+      } catch (error) {
+        if (!isNetworkError(error) || body.receipt_document_id) throw error;
+        await enqueue({
+          id: key,
+          path: `/api/v1/events/${id}/expenses`,
           body,
-        }),
-      ),
+          label: `Gasto: ${body.description} · ${formatMoney(String(body.amount), body.currency ?? "ARS")}`,
+        });
+        return null;
+      }
+    },
     onSuccess: (result, body) => {
+      if (result === null) {
+        onSaved("Sin señal: el gasto quedó guardado en el celu y se manda solo cuando vuelva la conexión.");
+        setKey(newKey());
+        setAmount("");
+        setLineKey(UNBUDGETED);
+        setReceipt(null);
+        return;
+      }
       queryClient.setQueryData(expensesKey(id), result);
       const row = result.comparison.find((r) => r.key === body.line_key);
       onSaved(
@@ -296,6 +327,16 @@ export function EventExpenses({ id }: { id: string }) {
     queryKey: expensesKey(id),
     queryFn: async () => unwrap(await api.GET("/api/v1/events/{event_id}/expenses", { params: { path: { event_id: id } } })),
   });
+  if (!expenses.data && expenses.fetchStatus === "paused") {
+    // Sin señal y sin nada guardado: igual se puede anotar el gasto (por categoría, sin foto).
+    return (
+      <div className="flex flex-col gap-3">
+        <Notice>Sin señal: anotá el gasto por categoría y se manda solo cuando vuelva la conexión.</Notice>
+        <ExpenseForm id={id} data={{ lines: [], receipts_enabled: false }} onSaved={setFeedback} />
+        {feedback ? <Notice tone="success">{feedback}</Notice> : null}
+      </div>
+    );
+  }
   if (expenses.isPending) return <p className="text-sm text-ink-muted">Cargando…</p>;
   if (expenses.isError) return <Notice tone="error">{errorMessage(expenses.error)}</Notice>;
   const data = expenses.data;

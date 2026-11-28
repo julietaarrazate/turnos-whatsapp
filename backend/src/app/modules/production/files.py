@@ -432,7 +432,7 @@ def open_file(db: AppSession, ctx: TenantContext, file_id: UUID) -> Response:
     if row.document_id is None:
         raise not_found()  # un link se abre directo, no pasa por acá
     return file_response(
-        get_document(db, ctx.organization_id, row.document_id, DocumentKind.EVENT_FILE)
+        db, get_document(db, ctx.organization_id, row.document_id, DocumentKind.EVENT_FILE)
     )
 
 

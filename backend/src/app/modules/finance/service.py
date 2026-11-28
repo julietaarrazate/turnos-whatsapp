@@ -520,7 +520,7 @@ def receipt_file(db: AppSession, ctx: TenantContext, expense_id: UUID) -> Respon
     document = get_document(
         db, ctx.organization_id, expense.receipt_document_id, DocumentKind.RECEIPT
     )
-    return file_response(document)
+    return file_response(db, document)
 
 
 def actual_costs(

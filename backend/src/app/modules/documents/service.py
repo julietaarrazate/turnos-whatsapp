@@ -13,6 +13,7 @@ from urllib.parse import quote
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+import structlog
 from fastapi import Response
 from sqlalchemy import func, select
 
@@ -24,8 +25,10 @@ from app.core.rate_limit import enforce
 from app.core.storage import get_storage, require_storage
 from app.modules.audit import record
 from app.modules.auth import TenantContext
-from app.modules.documents.models import Document, DocumentKind
+from app.modules.documents.models import Document, DocumentKind, DocumentRelease
 from app.modules.documents.schemas import DocumentOut, DocumentUploadIn
+
+log = structlog.get_logger()
 
 AR_TZ = ZoneInfo("America/Argentina/Buenos_Aires")
 
@@ -101,7 +104,12 @@ def storage_used(db: AppSession, organization_id: UUID) -> int:
     """Bytes que ocupan los archivos de la organización."""
     total = db.execute(
         select(func.coalesce(func.sum(Document.size), 0)).where(
-            Document.organization_id == organization_id
+            Document.organization_id == organization_id,
+            Document.id.not_in(
+                select(DocumentRelease.document_id).where(
+                    DocumentRelease.organization_id == organization_id
+                )
+            ),
         )
     ).scalar_one()
     return int(total)
@@ -268,8 +276,65 @@ def documents_by_id(
     return {row.id: document_out(row) for row in rows}
 
 
-def file_response(document: Document) -> Response:
+def released_ids(db: AppSession, organization_id: UUID, ids: set[UUID]) -> set[UUID]:
+    """Cuáles de estos documentos ya se liberaron (se borraron del storage)."""
+    if not ids:
+        return set()
+    return set(
+        db.scalars(
+            select(DocumentRelease.document_id).where(
+                DocumentRelease.organization_id == organization_id,
+                DocumentRelease.document_id.in_(ids),
+            )
+        )
+    )
+
+
+def release(db: AppSession, organization_id: UUID, user_id: UUID, ids: set[UUID]) -> list[str]:
+    """Marca los documentos como liberados y devuelve las claves a borrar del storage.
+
+    El borrado se hace después del COMMIT (``delete_from_storage``): si falla, el archivo queda
+    ocupando lugar en el bucket pero el registro es consistente (nunca un liberado a medias).
+    """
+    pending = ids - released_ids(db, organization_id, ids)
+    if not pending:
+        return []
+    documents = list(
+        db.scalars(
+            select(Document).where(
+                Document.organization_id == organization_id, Document.id.in_(pending)
+            )
+        )
+    )
+    for document in documents:
+        db.add(
+            DocumentRelease(
+                organization_id=organization_id, document_id=document.id, released_by=user_id
+            )
+        )
+    db.flush()
+    return [d.storage_key for d in documents]
+
+
+def delete_from_storage(keys: list[str]) -> None:
+    storage = get_storage()
+    if storage is None:
+        return
+    for key in keys:
+        try:
+            storage.delete(key)
+        except AppError:
+            log.warning("storage.delete_failed", key=key)
+
+
+def file_response(db: AppSession, document: Document) -> Response:
     """El archivo para ver en el navegador (o descargar), sin que se interprete como otra cosa."""
+    if released_ids(db, document.organization_id, {document.id}):
+        raise AppError(
+            410,
+            "file_released",
+            "Este archivo se liberó para hacer lugar: está en el .zip que se descargó del evento",
+        )
     data = require_storage().get(document.storage_key)
     ascii_name = document.filename.encode("ascii", "ignore").decode() or "archivo"
     disposition = f"inline; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(document.filename)}"

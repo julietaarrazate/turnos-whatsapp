@@ -317,3 +317,35 @@ class VenueSheet(IdMixin, Base):
     notes: Mapped[str | None] = mapped_column(Text)
     updated_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class PurchaseOrder(IdMixin, Base):
+    """Orden de compra a un proveedor, armada desde la lista de contratación.
+
+    Es una foto: una vez emitida no se cambia (si hay que corregirla se anula y se emite otra).
+    """
+
+    __tablename__ = "purchase_orders"
+    __table_args__ = (
+        tenant_unique(),
+        tenant_fk("event_id", "events"),
+        tenant_fk("event_supplier_id", "event_suppliers"),
+        UniqueConstraint("organization_id", "number"),
+        CheckConstraint("total >= 0", name="total_positive"),
+    )
+
+    organization_id: Mapped[UUID] = _org_fk()
+    event_id: Mapped[UUID] = mapped_column(index=True)
+    event_supplier_id: Mapped[UUID]
+    number: Mapped[int]
+    supplier_name: Mapped[str] = mapped_column(String(200))
+    items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    total: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    delivery_date: Mapped[date | None]
+    delivery_place: Mapped[str | None] = mapped_column(String(300))
+    payment_terms: Mapped[str | None] = mapped_column(String(200))
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    cancelled_at: Mapped[datetime | None]
+    cancel_reason: Mapped[str | None] = mapped_column(Text)

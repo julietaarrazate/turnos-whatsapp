@@ -1659,6 +1659,49 @@
         "title": "ChargeRate",
         "type": "object"
       },
+      "ClientAccount": {
+        "properties": {
+          "client_name": {
+            "title": "Client Name",
+            "type": "string"
+          },
+          "collected": {
+            "title": "Collected",
+            "type": "string"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentOut"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "string"
+          },
+          "sale_net": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Net"
+          }
+        },
+        "required": [
+          "client_name",
+          "sale_net",
+          "collected",
+          "pending",
+          "payments"
+        ],
+        "title": "ClientAccount",
+        "type": "object"
+      },
       "ClientHistoryOut": {
         "description": "Historial comercial calculado del cliente (PRODUCT_SPEC §4.2).",
         "properties": {
@@ -2825,6 +2868,202 @@
         "title": "DocumentUploadIn",
         "type": "object"
       },
+      "DuePayment": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "amount_base": {
+            "title": "Amount Base",
+            "type": "string"
+          },
+          "counterparty": {
+            "title": "Counterparty",
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/ExpenseCurrency"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/PaymentDirection"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_name": {
+            "title": "Event Name",
+            "type": "string"
+          },
+          "event_number": {
+            "title": "Event Number",
+            "type": "integer"
+          },
+          "fx_rate": {
+            "title": "Fx Rate",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PaymentKind"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          }
+        },
+        "required": [
+          "id",
+          "event_id",
+          "direction",
+          "supplier_id",
+          "supplier_name",
+          "kind",
+          "description",
+          "amount",
+          "currency",
+          "fx_rate",
+          "amount_base",
+          "due_date",
+          "paid_on",
+          "method",
+          "overdue",
+          "voided_at",
+          "void_reason",
+          "event_number",
+          "event_name",
+          "counterparty"
+        ],
+        "title": "DuePayment",
+        "type": "object"
+      },
+      "DuePaymentsOut": {
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/PaymentDirection"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DuePayment"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "overdue_total": {
+            "title": "Overdue Total",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "items",
+          "total",
+          "overdue_total"
+        ],
+        "title": "DuePaymentsOut",
+        "type": "object"
+      },
       "DuplicateIn": {
         "description": "Copia la última versión a otro evento (existente o nuevo) con costos y reglas actuales.",
         "properties": {
@@ -3320,6 +3559,65 @@
         "title": "EventPage",
         "type": "object"
       },
+      "EventPaymentsOut": {
+        "properties": {
+          "can_collect": {
+            "title": "Can Collect",
+            "type": "boolean"
+          },
+          "can_pay": {
+            "title": "Can Pay",
+            "type": "boolean"
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash"
+          },
+          "client": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClientAccount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid_out": {
+            "title": "Paid Out",
+            "type": "string"
+          },
+          "pending_out": {
+            "title": "Pending Out",
+            "type": "string"
+          },
+          "suppliers": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierAccount"
+            },
+            "title": "Suppliers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suppliers",
+          "paid_out",
+          "pending_out",
+          "client",
+          "cash",
+          "can_pay",
+          "can_collect"
+        ],
+        "title": "EventPaymentsOut",
+        "type": "object"
+      },
       "EventStatus": {
         "description": "DOMAIN_MODEL §3.1.",
         "enum": [
@@ -3336,6 +3634,45 @@
         ],
         "title": "EventStatus",
         "type": "string"
+      },
+      "EventStorageOut": {
+        "description": "Cuánto ocupan los archivos subidos del evento y cuánto se liberó.",
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "can_release": {
+            "title": "Can Release",
+            "type": "boolean"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "released_bytes": {
+            "title": "Released Bytes",
+            "type": "integer"
+          },
+          "released_files": {
+            "title": "Released Files",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "files",
+          "bytes",
+          "released_files",
+          "released_bytes",
+          "closed",
+          "can_release"
+        ],
+        "title": "EventStorageOut",
+        "type": "object"
       },
       "EventSummary": {
         "properties": {
@@ -7849,6 +8186,410 @@
         "title": "PasswordResetRequest",
         "type": "object"
       },
+      "PaymentDirection": {
+        "enum": [
+          "OUT",
+          "IN"
+        ],
+        "title": "PaymentDirection",
+        "type": "string"
+      },
+      "PaymentIn": {
+        "description": "Un pago a un proveedor (OUT) o un cobro al cliente (IN): programado con vencimiento, ya\nhecho (``paid_on``) o las dos cosas.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/ExpenseCurrency",
+            "default": "ARS"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/PaymentDirection"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "fx_rate": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fx Rate"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PaymentKind",
+            "default": "OTHER"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          }
+        },
+        "required": [
+          "direction",
+          "amount"
+        ],
+        "title": "PaymentIn",
+        "type": "object"
+      },
+      "PaymentKind": {
+        "enum": [
+          "DEPOSIT",
+          "BALANCE",
+          "OTHER"
+        ],
+        "title": "PaymentKind",
+        "type": "string"
+      },
+      "PaymentMethod": {
+        "enum": [
+          "TRANSFER",
+          "CASH",
+          "CHECK",
+          "CARD",
+          "OTHER"
+        ],
+        "title": "PaymentMethod",
+        "type": "string"
+      },
+      "PaymentOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "amount_base": {
+            "title": "Amount Base",
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/ExpenseCurrency"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/PaymentDirection"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "fx_rate": {
+            "title": "Fx Rate",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PaymentKind"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          }
+        },
+        "required": [
+          "id",
+          "event_id",
+          "direction",
+          "supplier_id",
+          "supplier_name",
+          "kind",
+          "description",
+          "amount",
+          "currency",
+          "fx_rate",
+          "amount_base",
+          "due_date",
+          "paid_on",
+          "method",
+          "overdue",
+          "voided_at",
+          "void_reason"
+        ],
+        "title": "PaymentOut",
+        "type": "object"
+      },
+      "PaymentUpdate": {
+        "description": "Cambios a un pago programado, o marcarlo hecho (``paid_on``). Uno ya hecho no se edita:\nse anula.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCurrency"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "fx_rate": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fx Rate"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          }
+        },
+        "title": "PaymentUpdate",
+        "type": "object"
+      },
+      "PaymentVoid": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PaymentVoid",
+        "type": "object"
+      },
       "PendingKind": {
         "enum": [
           "TASKS_OVERDUE",
@@ -10654,6 +11395,292 @@
         "title": "PublicTotals",
         "type": "object"
       },
+      "PurchaseOrderCancel": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PurchaseOrderCancel",
+        "type": "object"
+      },
+      "PurchaseOrderIn": {
+        "description": "Datos que se suman a lo de la lista de contratación. Sin indicar, la entrega es el primer\ndía de armado en el lugar del evento y el total, el costo presupuestado.",
+        "properties": {
+          "delivery_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Date"
+          },
+          "delivery_place": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Place"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "payment_terms": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Terms"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          }
+        },
+        "title": "PurchaseOrderIn",
+        "type": "object"
+      },
+      "PurchaseOrderItem": {
+        "properties": {
+          "cost_total": {
+            "title": "Cost Total",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "unit_code": {
+            "title": "Unit Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "quantity",
+          "unit_code",
+          "days",
+          "cost_total"
+        ],
+        "title": "PurchaseOrderItem",
+        "type": "object"
+      },
+      "PurchaseOrderOut": {
+        "properties": {
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "contact_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Phone"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "delivery_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Date"
+          },
+          "delivery_place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Place"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "event_name": {
+            "title": "Event Name",
+            "type": "string"
+          },
+          "event_number": {
+            "title": "Event Number",
+            "type": "integer"
+          },
+          "event_supplier_id": {
+            "format": "uuid",
+            "title": "Event Supplier Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseOrderItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "payment_terms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Terms"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "event_id",
+          "event_supplier_id",
+          "number",
+          "supplier_name",
+          "contact_name",
+          "contact_phone",
+          "event_number",
+          "event_name",
+          "items",
+          "total",
+          "delivery_date",
+          "delivery_place",
+          "payment_terms",
+          "notes",
+          "created_at",
+          "created_by_name",
+          "cancelled_at",
+          "cancel_reason"
+        ],
+        "title": "PurchaseOrderOut",
+        "type": "object"
+      },
       "PushEndpointIn": {
         "properties": {
           "endpoint": {
@@ -11564,6 +12591,62 @@
           "warn"
         ],
         "title": "StorageOut",
+        "type": "object"
+      },
+      "SupplierAccount": {
+        "properties": {
+          "budgeted_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budgeted Cost"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "string"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentOut"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "string"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier_id",
+          "supplier_name",
+          "budgeted_cost",
+          "paid",
+          "pending",
+          "payments"
+        ],
+        "title": "SupplierAccount",
         "type": "object"
       },
       "SupplierContactIn": {
@@ -17035,6 +18118,60 @@
         ]
       }
     },
+    "/api/v1/event-suppliers/{event_supplier_id}/purchase-orders": {
+      "post": {
+        "description": "Emitir la orden de compra de un proveedor de la lista de contratación.",
+        "operationId": "create_purchase_order_api_v1_event_suppliers__event_supplier_id__purchase_orders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Supplier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseOrderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Purchase Order",
+        "tags": [
+          "production"
+        ]
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "list_events_api_v1_events_get",
@@ -17728,6 +18865,119 @@
         ]
       }
     },
+    "/api/v1/events/{event_id}/payments": {
+      "get": {
+        "description": "Pagos a cada proveedor y cobros del cliente: pagado, programado y la caja del evento.",
+        "operationId": "event_payments_api_v1_events__event_id__payments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaymentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event Payments",
+        "tags": [
+          "finance"
+        ]
+      },
+      "post": {
+        "description": "Programar o registrar un pago (seña, saldo) o un cobro al cliente.",
+        "operationId": "create_payment_api_v1_events__event_id__payments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaymentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Payment",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/events/{event_id}/pieces": {
       "get": {
         "description": "Las piezas a medida del evento y su avance (% promedio de fases, cuántas listas).",
@@ -17910,6 +19160,98 @@
         ]
       }
     },
+    "/api/v1/events/{event_id}/purchase-orders": {
+      "get": {
+        "description": "Las órdenes de compra del evento (llevan precios: solo quien ve costos).",
+        "operationId": "list_purchase_orders_api_v1_events__event_id__purchase_orders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PurchaseOrderOut"
+                  },
+                  "title": "Response List Purchase Orders Api V1 Events  Event Id  Purchase Orders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Purchase Orders",
+        "tags": [
+          "production"
+        ]
+      }
+    },
+    "/api/v1/events/{event_id}/release-files": {
+      "post": {
+        "description": "Liberar espacio de un evento cerrado (después de bajar el .zip): borra del storage las\nfotos, notas de voz, planos y archivos subidos. Comprobantes y OC no se tocan.",
+        "operationId": "release_event_files_api_v1_events__event_id__release_files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventStorageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Event Files",
+        "tags": [
+          "production"
+        ]
+      }
+    },
     "/api/v1/events/{event_id}/reopen": {
       "post": {
         "description": "Reabrir un evento cerrado (CLOSED → COMPLETED), con motivo.",
@@ -18059,6 +19401,50 @@
         "summary": "Change Status",
         "tags": [
           "events"
+        ]
+      }
+    },
+    "/api/v1/events/{event_id}/storage": {
+      "get": {
+        "description": "Cuánto ocupan las fotos, notas de voz, planos y archivos subidos del evento.",
+        "operationId": "event_storage_api_v1_events__event_id__storage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventStorageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Event Storage",
+        "tags": [
+          "production"
         ]
       }
     },
@@ -19212,6 +20598,199 @@
         ]
       }
     },
+    "/api/v1/payments/due": {
+      "get": {
+        "description": "Lo que falta pagar a proveedores (OUT) o cobrar a clientes (IN), por vencimiento.",
+        "operationId": "due_payments_api_v1_payments_due_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PaymentDirection",
+              "default": "OUT"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuePaymentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Due Payments",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/payments/{payment_id}": {
+      "delete": {
+        "description": "Borrar uno programado (uno hecho se anula).",
+        "operationId": "delete_payment_api_v1_payments__payment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaymentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Payment",
+        "tags": [
+          "finance"
+        ]
+      },
+      "patch": {
+        "description": "Cambiar uno programado o marcarlo hecho (``paid_on``).",
+        "operationId": "update_payment_api_v1_payments__payment_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaymentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Payment",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/payments/{payment_id}/void": {
+      "post": {
+        "description": "Anular un pago o cobro hecho por error (queda registrado con el motivo).",
+        "operationId": "void_payment_api_v1_payments__payment_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPaymentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Void Payment",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/piece-plans/{plan_id}/file": {
       "get": {
         "description": "El archivo del plano. Lo ve quien ve el evento o tiene la pieza asignada.",
@@ -19600,7 +21179,7 @@
         ]
       },
       "post": {
-        "description": "Subir un avance: foto y/o nota. Producción, o quien tiene la pieza asignada.",
+        "description": "Subir un avance: foto y/o nota. Producción, o quien tiene la pieza asignada. Con\nIdempotency-Key no se duplica (los avances guardados sin señal se reenvían solos).",
         "operationId": "add_piece_update_api_v1_pieces__piece_id__updates_post",
         "parameters": [
           {
@@ -19611,6 +21190,23 @@
               "format": "uuid",
               "title": "Piece Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -21025,6 +22621,60 @@
         "summary": "Public Reject",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/api/v1/purchase-orders/{order_id}/cancel": {
+      "post": {
+        "description": "Anular una orden emitida (queda registrada con el motivo).",
+        "operationId": "cancel_purchase_order_api_v1_purchase_orders__order_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseOrderCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseOrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Purchase Order",
+        "tags": [
+          "production"
         ]
       }
     },

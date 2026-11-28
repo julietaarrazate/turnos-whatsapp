@@ -416,7 +416,7 @@ def purchase_order_file(db: AppSession, ctx: TenantContext, proposal_id: UUID) -
     if document_id is None:  # no existe la propuesta o no tiene OC adjunta
         raise not_found("purchase_order_not_found", "La propuesta no tiene una OC adjunta")
     document = get_document(db, ctx.organization_id, document_id, DocumentKind.PURCHASE_ORDER)
-    return file_response(document)
+    return file_response(db, document)
 
 
 def _pdf(proposal: Proposal) -> tuple[bytes, str]:
