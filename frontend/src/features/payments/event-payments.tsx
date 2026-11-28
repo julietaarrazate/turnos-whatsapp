@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Plus, Trash2, Undo2 } from "lucide-react";
+import { Check, FileDown, Plus, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { EVENTS_KEY } from "@/features/budgets/keys";
@@ -82,6 +82,17 @@ function PaymentRow({ payment, eventId, editable }: { payment: Payment; eventId:
           {payment.void_reason ? ` · ${payment.void_reason}` : ""}
         </p>
       </div>
+      {payment.direction === "IN" && payment.paid_on && !payment.voided_at ? (
+        <a
+          href={`/api/v1/payments/${payment.id}/receipt`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClasses("ghost", "sm")}
+          aria-label={`Constancia de ${kindLabel(payment)}`}
+        >
+          <FileDown className="size-4" aria-hidden /> Constancia
+        </a>
+      ) : null}
       {editable && !payment.voided_at ? (
         <div className="flex gap-1">
           {payment.paid_on ? (
@@ -313,7 +324,19 @@ export function EventPaymentsView({ id }: { id: string }) {
 
       {client ? (
         <section>
-          <h2 className="mb-2 font-semibold">Cobros al cliente</h2>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Cobros al cliente</h2>
+            <div className="flex flex-wrap gap-1">
+              <a href={`/api/v1/events/${id}/statement`} target="_blank" rel="noopener noreferrer" className={buttonClasses("ghost", "sm")}>
+                <FileDown className="size-4" aria-hidden /> Resumen de cuenta
+              </a>
+              {client.sale_net !== null ? (
+                <a href={`/api/v1/events/${id}/billing-detail`} target="_blank" rel="noopener noreferrer" className={buttonClasses("ghost", "sm")}>
+                  <FileDown className="size-4" aria-hidden /> Detalle para facturar
+                </a>
+              ) : null}
+            </div>
+          </div>
           <Account
             title={client.client_name}
             subtitle={

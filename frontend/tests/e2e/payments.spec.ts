@@ -28,6 +28,9 @@ test("pagos y cobros: seña al proveedor, cobro del cliente y la caja del evento
   await expect(client.getByText(/^Vence el/)).toBeVisible();
   await client.getByRole("button", { name: "Cobrado hoy" }).click();
   await expect(client.getByText(/^Cobrado el/)).toBeVisible();
+  // La constancia del cobro sale en PDF con la plantilla de la productora.
+  const receipt = await page.request.get((await client.getByRole("link", { name: /^Constancia/ }).getAttribute("href"))!);
+  expect(receipt.headers()["content-type"]).toBe("application/pdf");
 
   // Caja: 1000 cobrado - 300 pagado.
   await expect(page.getByText("$ 700,00")).toBeVisible();

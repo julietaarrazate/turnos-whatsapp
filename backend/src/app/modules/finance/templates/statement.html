@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Resumen de cuenta · {{ event.name }}{% endblock %}
+{% block content %}
+<div class="title">
+  <p class="kind">Resumen de cuenta</p>
+  <h1>{{ client }}</h1>
+  <p>Evento #{{ event.number }} · {{ event.name }} · al {{ today | day }}</p>
+</div>
+<div class="meta">
+  {% if sale_net %}<div><span>Venta aprobada (sin IVA)</span><b>{{ money(sale_net) }}</b></div>{% endif %}
+  <div><span>Cobrado</span><b>{{ money(collected) }}</b></div>
+  <div><span>Falta cobrar</span><b>{{ money(pending) }}</b></div>
+</div>
+<table>
+  <tr><th>Concepto</th><th>Estado</th><th class="num">Importe</th></tr>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.kind }}{% if row.description %}<br><span class="small muted">{{ row.description }}</span>{% endif %}</td>
+    <td>{{ row.state }}</td>
+    <td class="num">{{ money(row.amount, row.currency) }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">Todavía no hay cobros cargados.</td></tr>
+  {% endfor %}
+</table>
+<div class="totals box">
+  <div><span>Cobrado</span><span>{{ money(collected) }}</span></div>
+  <div class="grand"><span>Falta cobrar</span><span>{{ money(pending) }}</span></div>
+</div>
+{% endblock %}

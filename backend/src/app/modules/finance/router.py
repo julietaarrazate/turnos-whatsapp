@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Response, status
@@ -7,7 +7,7 @@ from app.core.db import DbSession
 from app.core.idempotency import run_idempotent
 from app.core.permissions import Permission
 from app.modules.auth import TenantContext, require
-from app.modules.finance import payments, service
+from app.modules.finance import documents, payments, service
 from app.modules.finance.models import PaymentDirection
 from app.modules.finance.schemas import (
     DuePaymentsOut,
@@ -20,6 +20,7 @@ from app.modules.finance.schemas import (
     PaymentVoid,
     ProfitabilityOut,
 )
+from app.modules.printing import pdf_response
 
 router = APIRouter(prefix="/api/v1", tags=["finance"])
 
@@ -142,3 +143,20 @@ def due_payments(
 ) -> DuePaymentsOut:
     """Lo que falta pagar a proveedores (OUT) o cobrar a clientes (IN), por vencimiento."""
     return payments.due(db, ctx, direction)
+
+
+_PDF: dict[int | str, dict[str, Any]] = {200: {"content": {"application/pdf": {}}}}
+
+
+@router.get("/payments/{payment_id}/receipt", response_class=Response, responses=_PDF)
+def payment_receipt(payment_id: UUID, ctx: Margins, db: DbSession) -> Response:
+    """Constancia de un cobro ya hecho, con la plantilla de la productora (no es factura)."""
+    pdf, name = documents.receipt_pdf(db, ctx, payment_id)
+    return pdf_response(pdf, name)
+
+
+@router.get("/events/{event_id}/statement", response_class=Response, responses=_PDF)
+def client_statement(event_id: UUID, ctx: Margins, db: DbSession) -> Response:
+    """Resumen de cuenta del cliente para el evento: cobrado, programado y vencido."""
+    pdf, name = documents.statement_pdf(db, ctx, event_id)
+    return pdf_response(pdf, name)

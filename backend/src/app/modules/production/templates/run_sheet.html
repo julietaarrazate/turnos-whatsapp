@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Hoja de ruta · {{ e.name }}{% endblock %}
+{% block content %}
+<div class="title">
+  <p class="kind">Hoja de ruta</p>
+  <h1>#{{ e.number }} {{ e.name }}</h1>
+  <p>Cliente: <strong>{{ e.client_name }}</strong>{% if e.responsible_name %} · Responsable: {{ e.responsible_name }}{% endif %}</p>
+</div>
+<div class="meta">
+  {% if not dates.event %}<div><span>Fecha</span><b>A confirmar</b></div>{% endif %}
+  {% if dates.setup %}<div><span>Armado</span><b>{{ dates.setup }}</b></div>{% endif %}
+  {% if dates.event %}<div><span>Evento</span><b>{{ dates.event }}</b></div>{% endif %}
+  {% if dates.teardown %}<div><span>Desarme</span><b>{{ dates.teardown }}</b></div>{% endif %}
+</div>
+
+{% if place or sheet %}
+<h2>Lugar</h2>
+<table>
+  {% if place %}<tr><td class="muted" style="width: 38mm">Lugar</td><td>{{ place }}</td></tr>{% endif %}
+  {% if sheet and sheet.address %}<tr><td class="muted">Dirección</td><td>{{ sheet.address }}</td></tr>{% endif %}
+  {% if sheet and sheet.load_in %}<tr><td class="muted">Carga y accesos</td><td class="pre">{{ sheet.load_in }}</td></tr>{% endif %}
+  {% if sheet and sheet.measures %}<tr><td class="muted">Medidas</td><td class="pre">{{ sheet.measures }}</td></tr>{% endif %}
+  {% if sheet and sheet.rules %}<tr><td class="muted">Reglas del lugar</td><td class="pre">{{ sheet.rules }}</td></tr>{% endif %}
+  {% if sheet and sheet.contacts %}<tr><td class="muted">Contactos</td><td class="pre">{{ sheet.contacts }}</td></tr>{% endif %}
+</table>
+{% endif %}
+
+{% if suppliers %}
+<h2>Proveedores</h2>
+<table>
+  <tr><th>Proveedor</th><th>Contacto</th><th>Trae</th></tr>
+  {% for s in suppliers %}
+  <tr>
+    <td><strong>{{ s.supplier_name or "Propio" }}</strong></td>
+    <td>{{ s.contact_name or "" }}{% if s.contact_phone %}<br><span class="muted">{{ s.contact_phone }}</span>{% endif %}</td>
+    <td class="small">{% for i in s["items"] %}{{ i.quantity | qty }} {{ i.unit_code }} · {{ i.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if pieces %}
+<h2>Piezas a llevar</h2>
+<table>
+  {% for p in pieces %}<tr><td>{{ p.name }}</td><td class="muted">{{ p.assignee_name or "" }}</td><td class="num muted">{{ p.status_label }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+{% if tasks %}
+<h2>Pendientes</h2>
+<table>
+  {% for t in tasks %}<tr><td>{{ t.title }}</td><td class="muted">{{ t.assignee_name or "" }}</td><td class="num muted">{{ t.due_date | day }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+{% if e.notes %}<h2>Notas</h2><p class="pre">{{ e.notes }}</p>{% endif %}
+{% endblock %}

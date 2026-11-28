@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileCheck2, MessageCircle } from "lucide-react";
+import { FileCheck2, FileDown, MessageCircle } from "lucide-react";
 import { useState } from "react";
 
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -130,6 +130,9 @@ function OrderRow({ order, organization, editable, eventId }: { order: Order; or
       </div>
       {!cancelled ? (
         <div className="flex gap-2">
+          <a href={`/api/v1/purchase-orders/${order.id}/pdf`} target="_blank" rel="noopener noreferrer" className={buttonClasses("ghost", "sm")}>
+            <FileDown className="size-4" aria-hidden /> PDF
+          </a>
           <a
             href={whatsappLink(orderText(order, organization), order.contact_phone)}
             target="_blank"

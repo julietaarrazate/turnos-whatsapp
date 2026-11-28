@@ -18,4 +18,6 @@ test("orden de compra: se emite desde la lista de contratación y se manda por W
   const href = await orders.getByRole("link", { name: "Mandar" }).getAttribute("href");
   expect(href).toMatch(/^https:\/\/wa\.me\/5491155550000\?text=/); // al teléfono del contacto
   expect(decodeURIComponent(href!.split("text=")[1])).toContain("Entregar por el portón 3");
+  const pdf = await page.request.get((await orders.getByRole("link", { name: "PDF" }).getAttribute("href"))!);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
 });

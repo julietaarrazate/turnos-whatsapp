@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Detalle para facturar · {{ event.name }}{% endblock %}
+{% block content %}
+<div class="title">
+  <p class="kind">Detalle para facturar</p>
+  <h1>{{ client.legal_name or client.name }}</h1>
+  <p>Evento #{{ event.number }} · {{ event.name }} · Propuesta Nº {{ p.proposal_number }} aceptada</p>
+</div>
+<div class="meta">
+  <div><span>CUIT</span><b>{{ client.tax_id or "Falta cargar" }}</b></div>
+  <div><span>Condición frente al IVA</span><b>{{ tax_conditions.get(client.tax_condition, "Falta cargar") }}</b></div>
+  {% if client.address or client.city %}<div><span>Domicilio</span><b>{{ [client.address, client.city] | select | join(", ") }}</b></div>{% endif %}
+  {% if p.event.start_date %}<div><span>Fecha del evento</span><b>{{ p.event.start_date | day }}</b></div>{% endif %}
+</div>
+<h2>Conceptos</h2>
+<table>
+  <tr><th>Concepto</th><th class="num">Neto</th></tr>
+  {% for line in lines %}<tr><td>{{ line.title }}</td><td class="num">{{ money(line.amount) if line.amount else "" }}</td></tr>{% endfor %}
+</table>
+<div class="totals box">
+  {% if p.totals.net %}<div><span>Neto gravado</span><span>{{ money(p.totals.net) }}</span></div>{% endif %}
+  {% if p.totals.iva %}<div><span>IVA</span><span>{{ money(p.totals.iva) }}</span></div>{% endif %}
+  <div class="grand"><span>Total{% if p.iva_display == "IVA_INCLUDED" %} (IVA incluido){% endif %}</span><span>{{ money(p.totals.total) }}</span></div>
+</div>
+{% if collected and collected != "0.00" %}
+<h2>Cobros ya recibidos</h2>
+<p>Ya se cobraron {{ money(collected) }} de este evento (por si la factura descuenta anticipos).</p>
+{% endif %}
+<p class="small muted" style="margin-top: 10mm">Estos son los datos para cargar la factura en ARCA o en tu sistema de facturación. Este documento no es una factura.</p>
+{% endblock %}

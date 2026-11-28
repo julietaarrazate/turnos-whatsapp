@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Copy, MapPin, MessageCircle, Phone, Printer } from "lucide-react";
+import { Copy, FileDown, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
 
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -83,9 +83,9 @@ export function EventRunSheet({ id }: { id: string }) {
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy className="size-4" aria-hidden /> {copied ? "Copiada" : "Copiar texto"}
         </Button>
-        <Button variant="secondary" onClick={() => window.print()}>
-          <Printer className="size-4" aria-hidden /> Imprimir
-        </Button>
+        <a href={`/api/v1/events/${id}/run-sheet/pdf`} target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary")}>
+          <FileDown className="size-4" aria-hidden /> Descargar PDF
+        </a>
       </div>
       <p className="text-sm text-ink-muted print:hidden">
         Se arma sola con lo cargado en el evento. No incluye costos ni precios: la podés mandar a todo el equipo.
