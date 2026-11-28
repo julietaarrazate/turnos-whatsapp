@@ -2,10 +2,10 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, func
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, IdMixin, tenant_unique
+from app.core.db import Base, IdMixin, tenant_fk, tenant_unique
 from app.core.enums import check_in
 
 
@@ -43,3 +43,22 @@ class Document(IdMixin, Base):
     sha256: Mapped[str] = mapped_column(String(64))
     created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class DocumentRelease(IdMixin, Base):
+    """El archivo se borró del storage para liberar espacio (eventos cerrados, después de
+    descargar el .zip). El documento queda como registro; solo crece: no se edita ni se borra."""
+
+    __tablename__ = "document_releases"
+    __table_args__ = (
+        tenant_unique(),
+        tenant_fk("document_id", "documents"),
+        UniqueConstraint("organization_id", "document_id"),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="RESTRICT")
+    )
+    document_id: Mapped[UUID]
+    released_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    released_at: Mapped[datetime] = mapped_column(server_default=func.now())

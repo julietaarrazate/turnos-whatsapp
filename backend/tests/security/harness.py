@@ -46,7 +46,7 @@ from app.modules.catalog.models import (
 )
 from app.modules.clients import Client
 from app.modules.events import EventIn
-from app.modules.finance.models import Expense
+from app.modules.finance.models import Expense, Payment
 from app.modules.pricing.models import MarkupRuleRow, SaleChargeRow
 from app.modules.production.models import (
     EventFile,
@@ -191,8 +191,19 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
         expense_date=date(2026, 10, 1),
         created_by=owner.user_id,
     )
+    # Un pago a proveedor programado (fila directa: el evento no está aprobado).
+    payment = Payment(
+        organization_id=owner.organization_id,
+        event_id=budget.event.id,
+        direction="OUT",
+        kind="DEPOSIT",
+        amount=Decimal("100"),
+        amount_base=Decimal("100"),
+        due_date=date(2026, 12, 1),
+        created_by=owner.user_id,
+    )
     package = Package(organization_id=owner.organization_id, name="Paquete ejemplo")
-    s.add_all([hire, task, piece, expense, package])
+    s.add_all([hire, task, piece, expense, payment, package])
     s.flush()
     # Un avance de la pieza (solo nota: sin archivo en el storage).
     progress = PieceProgress(
@@ -233,6 +244,7 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
     return {
         "package_id": package.id,
         "expense_id": expense.id,
+        "payment_id": payment.id,
         "event_supplier_id": hire.id,
         "task_id": task.id,
         "piece_id": piece.id,
@@ -241,6 +253,8 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
         "expected_id": expected.id,
         # Sin plano real (necesitaría el archivo en el storage): un ID que no existe da 404.
         "plan_id": uuid7(),
+        # Sin orden emitida (el evento del harness no está en producción): un ID que no existe.
+        "order_id": uuid7(),
         "proposal_id": created.proposal.id,
         "sent_budget_id": sent.id,
         "event_id": budget.event.id,
@@ -285,6 +299,8 @@ PARAM_FACTORIES: dict[str, Callable[[OrgWorld], UUID | int]] = {
     "expected_id": lambda w: w.ids["expected_id"],
     "plan_id": lambda w: w.ids["plan_id"],
     "expense_id": lambda w: w.ids["expense_id"],
+    "payment_id": lambda w: w.ids["payment_id"],
+    "order_id": lambda w: w.ids["order_id"],
     "package_id": lambda w: w.ids["package_id"],
 }
 
@@ -375,6 +391,7 @@ SAMPLE_BODIES: dict[tuple[str, str], Body] = {
     ("POST", "/api/v1/budgets/{budget_id}/proposals"): {},
     ("POST", "/api/v1/proposals/{proposal_id}/revoke"): {},
     ("POST", "/api/v1/events/{event_id}/start-production"): {},
+    ("POST", "/api/v1/events/{event_id}/release-files"): {},
     ("PUT", "/api/v1/events/{event_id}/venue-sheet"): {"load_in": "Carga por calle Sarmiento"},
     ("POST", "/api/v1/event-files/{file_id}/approval"): {},
     ("PATCH", "/api/v1/event-suppliers/{event_supplier_id}"): {"notes": "Llamar el lunes"},
@@ -404,6 +421,16 @@ SAMPLE_BODIES: dict[tuple[str, str], Body] = {
         "category_id": str(w.ids["category_id"]),
     },
     ("PATCH", "/api/v1/expenses/{expense_id}"): {"description": "Flete"},
+    ("POST", "/api/v1/events/{event_id}/payments"): {
+        "direction": "OUT",
+        "kind": "DEPOSIT",
+        "amount": "5000",
+        "due_date": "2026-12-01",
+    },
+    ("PATCH", "/api/v1/payments/{payment_id}"): {"description": "Seña"},
+    ("POST", "/api/v1/event-suppliers/{event_supplier_id}/purchase-orders"): {"notes": "Entregar"},
+    ("POST", "/api/v1/purchase-orders/{order_id}/cancel"): {"reason": "Cambió la cantidad"},
+    ("POST", "/api/v1/payments/{payment_id}/void"): {"reason": "Cargado dos veces"},
     ("POST", "/api/v1/packages"): lambda w: {
         "name": "Stand chico",
         "items": [{"product_id": str(w.ids["product_id"])}],

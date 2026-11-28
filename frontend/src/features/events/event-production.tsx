@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useSession } from "@/features/auth/session";
 import { EVENTS_KEY } from "@/features/budgets/keys";
+import { IssueOrder, PurchaseOrders } from "@/features/purchase-orders/purchase-orders";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
 import type { EventDetail, Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -111,6 +112,7 @@ function SupplierRow({
       {editable && row.status !== "CANCELLED" && row.status !== "PAID" ? (
         <div className="flex flex-wrap gap-2">
           {event ? <MessageSupplier row={row} event={event} org={org} /> : null}
+          {row.supplier_id && row.budgeted_cost !== null ? <IssueOrder row={row} eventId={eventId} /> : null}
           {row.status === "TO_HIRE" ? (
             <Button size="sm" loading={update.isPending} onClick={() => update.mutate({ status: "CONFIRMED" })}>
               <Check className="size-4" aria-hidden /> Confirmar {row.supplier_name ?? ""}
@@ -280,6 +282,8 @@ export function EventProduction({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+
+      {can("cost.view") ? <PurchaseOrders eventId={id} organization={org} editable={editable} /> : null}
 
       <section aria-label="Tareas" className="rounded-xl border border-line bg-surface">
         <h2 className="border-b border-line px-4 py-3 font-semibold">Tareas</h2>

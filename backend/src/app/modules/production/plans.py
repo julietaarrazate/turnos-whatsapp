@@ -118,7 +118,7 @@ def plan_file(db: AppSession, ctx: TenantContext, plan_id: UUID) -> Response:
         raise not_found()
     visible_piece(db, ctx, plan.piece_id)
     return file_response(
-        get_document(db, ctx.organization_id, plan.document_id, DocumentKind.PIECE_PLAN)
+        db, get_document(db, ctx.organization_id, plan.document_id, DocumentKind.PIECE_PLAN)
     )
 
 

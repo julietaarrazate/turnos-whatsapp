@@ -446,3 +446,62 @@ class CalendarOut(BaseModel):
     events: list[CalendarEvent]
     tasks: list[CalendarTask]
     pieces: list[CalendarPiece]
+
+
+# --- Órdenes de compra --------------------------------------------------------------------
+
+
+class PurchaseOrderIn(BaseModel):
+    """Datos que se suman a lo de la lista de contratación. Sin indicar, la entrega es el primer
+    día de armado en el lugar del evento y el total, el costo presupuestado."""
+
+    total: Decimal | None = Field(default=None, ge=Decimal(0), max_digits=16, decimal_places=2)
+    delivery_date: date | None = None
+    delivery_place: str | None = Field(default=None, max_length=300)
+    payment_terms: str | None = Field(default=None, max_length=200)
+    notes: str | None = Field(default=None, max_length=2000)
+
+
+class PurchaseOrderCancel(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class PurchaseOrderItem(BaseModel):
+    name: str
+    quantity: Decimal
+    unit_code: str
+    days: int
+    cost_total: Decimal
+
+
+class PurchaseOrderOut(BaseModel):
+    id: UUID
+    event_id: UUID
+    event_supplier_id: UUID
+    number: int
+    supplier_name: str
+    contact_name: str | None
+    contact_phone: str | None
+    event_number: int
+    event_name: str
+    items: list[PurchaseOrderItem]
+    total: Decimal
+    delivery_date: date | None
+    delivery_place: str | None
+    payment_terms: str | None
+    notes: str | None
+    created_at: datetime
+    created_by_name: str
+    cancelled_at: datetime | None
+    cancel_reason: str | None
+
+
+class EventStorageOut(BaseModel):
+    """Cuánto ocupan los archivos subidos del evento y cuánto se liberó."""
+
+    files: int
+    bytes: int
+    released_files: int
+    released_bytes: int
+    closed: bool  # solo se libera de eventos cerrados
+    can_release: bool

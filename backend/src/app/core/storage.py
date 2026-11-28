@@ -25,6 +25,8 @@ class Storage(Protocol):
 
     def get(self, key: str) -> bytes: ...
 
+    def delete(self, key: str) -> None: ...
+
 
 def _check_key(key: str) -> str:
     if not _KEY.match(key):
@@ -55,6 +57,9 @@ class LocalStorage:
         except FileNotFoundError as exc:
             raise _unavailable(exc) from exc
 
+    def delete(self, key: str) -> None:
+        (self.root / _check_key(key)).unlink(missing_ok=True)
+
 
 class S3Storage:
     """Cloudflare R2 o AWS S3 (misma API). Se cambia de proveedor por configuración."""
@@ -75,6 +80,12 @@ class S3Storage:
         try:
             response = self.client.get_object(Bucket=self.bucket, Key=_check_key(key))
             return bytes(response["Body"].read())
+        except (BotoCoreError, ClientError) as exc:
+            raise _unavailable(exc) from exc
+
+    def delete(self, key: str) -> None:
+        try:
+            self.client.delete_object(Bucket=self.bucket, Key=_check_key(key))
         except (BotoCoreError, ClientError) as exc:
             raise _unavailable(exc) from exc
 

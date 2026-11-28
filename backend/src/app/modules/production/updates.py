@@ -128,7 +128,7 @@ def update_photo(db: AppSession, ctx: TenantContext, update_id: UUID) -> Respons
     document = get_document(
         db, ctx.organization_id, update.photo_document_id, DocumentKind.PROGRESS_PHOTO
     )
-    return file_response(document)
+    return file_response(db, document)
 
 
 def update_audio(db: AppSession, ctx: TenantContext, update_id: UUID) -> Response:
@@ -143,4 +143,4 @@ def update_audio(db: AppSession, ctx: TenantContext, update_id: UUID) -> Respons
     document = get_document(
         db, ctx.organization_id, update.audio_document_id, DocumentKind.VOICE_NOTE
     )
-    return file_response(document)
+    return file_response(db, document)

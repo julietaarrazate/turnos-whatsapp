@@ -19,7 +19,7 @@ const PIECE_PAGE = /^\/events\/[^/]+\/pieces\/([^/]+)$/;
 
 /** Abre la cámara desde cualquier pantalla: se saca la foto y después se elige la pieza.
  * `onSent` avisa que se mandó (para mostrar la confirmación con el diálogo ya cerrado). */
-export function QuickPhotoDialog({ open, onClose, onSent }: { open: boolean; onClose: () => void; onSent: () => void }) {
+export function QuickPhotoDialog({ open, onClose, onSent }: { open: boolean; onClose: () => void; onSent: (queued: boolean) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (open) dialog.current?.showModal();
@@ -36,8 +36,8 @@ export function QuickPhotoDialog({ open, onClose, onSent }: { open: boolean; onC
       {open ? (
         <QuickPhoto
           onClose={onClose}
-          onSent={() => {
-            onSent();
+          onSent={(queued) => {
+            onSent(queued);
             onClose();
           }}
         />
@@ -46,7 +46,7 @@ export function QuickPhotoDialog({ open, onClose, onSent }: { open: boolean; onC
   );
 }
 
-function QuickPhoto({ onClose, onSent }: { onClose: () => void; onSent: () => void }) {
+function QuickPhoto({ onClose, onSent }: { onClose: () => void; onSent: (queued: boolean) => void }) {
   const { me } = useSession();
   const pathname = usePathname();
   const [file, setFile] = useState<File | null>(null);

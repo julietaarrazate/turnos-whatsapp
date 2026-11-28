@@ -24,7 +24,7 @@ from app.core.permissions import Permission
 from app.core.security import utcnow
 from app.core.storage import require_storage
 from app.modules.auth import TenantContext
-from app.modules.documents import Document
+from app.modules.documents import Document, released_ids
 from app.modules.events import get_event
 from app.modules.finance import Expense
 from app.modules.production.models import EventFile, EventPiece, PiecePlan, PieceProgress
@@ -162,9 +162,14 @@ def _entries(
     return files, links
 
 
-def _readme(event_name: str, number: int, links: list[str]) -> str:
+def _readme(event_name: str, number: int, links: list[str], released: int = 0) -> str:
     today = utcnow().astimezone(AR)
     text = f"Evento #{number} · {event_name}\nDescargado de Handie el {today:%d/%m/%Y}.\n"
+    if released:
+        text += (
+            f"\n{released} archivo(s) ya se habían liberado para hacer lugar y no están en este"
+            " .zip: quedaron en la descarga que se hizo antes de liberarlos.\n"
+        )
     if links:
         text += (
             "\nLinks del evento (no se descargan: están en Drive, Dropbox, etc.)\n\n"
@@ -186,13 +191,17 @@ def _stream(handle: IO[bytes]) -> Iterator[bytes]:
 def download(db: AppSession, ctx: TenantContext, event_id: UUID) -> StreamingResponse:
     event = get_event(db, ctx, event_id)
     files, links = _entries(db, ctx, event_id)
+    gone = released_ids(db, ctx.organization_id, {document.id for _, document in files})
+    files = [(path, document) for path, document in files if document.id not in gone]
     if sum(document.size for _, document in files) > MAX_BUNDLE_BYTES:
         raise AppError(
             413, "bundle_too_large", "El evento pesa más de 1 GB: bajá los archivos por carpeta"
         )
     handle = tempfile.SpooledTemporaryFile(max_size=32 * 1024 * 1024)  # noqa: SIM115 - lo cierra _stream
     with zipfile.ZipFile(handle, "w", compression=zipfile.ZIP_STORED) as bundle:
-        bundle.writestr("Léeme.txt", _readme(event.name, event.number, links), zipfile.ZIP_DEFLATED)
+        bundle.writestr(
+            "Léeme.txt", _readme(event.name, event.number, links, len(gone)), zipfile.ZIP_DEFLATED
+        )
         if files:
             storage = require_storage()
             for path, document in files:

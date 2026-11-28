@@ -2,12 +2,14 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Path, Query, Response, status
 
 from app.core.db import DbSession
+from app.core.idempotency import run_idempotent
 from app.core.permissions import Permission
 from app.core.rate_limit import enforce
 from app.modules.auth import Client, Public, TenantContext, require
+from app.modules.documents import delete_from_storage
 from app.modules.production import (
     activity,
     approvals,
@@ -17,6 +19,8 @@ from app.modules.production import (
     my_work,
     pieces,
     plans,
+    purchase_orders,
+    release,
     service,
     updates,
     venues,
@@ -29,6 +33,7 @@ from app.modules.production.schemas import (
     CalendarOut,
     EventFileIn,
     EventFilesOut,
+    EventStorageOut,
     EventSupplierOut,
     EventSupplierUpdate,
     EventVenueOut,
@@ -49,6 +54,9 @@ from app.modules.production.schemas import (
     PlanOut,
     ProductionOut,
     PublicApproval,
+    PurchaseOrderCancel,
+    PurchaseOrderIn,
+    PurchaseOrderOut,
     TaskIn,
     TaskOut,
     TaskUpdate,
@@ -94,6 +102,34 @@ def update_supplier(
 ) -> EventSupplierOut:
     """Marcar un proveedor como confirmado o cancelado, o anotar algo."""
     return service.update_supplier(db, ctx, event_supplier_id, body)
+
+
+CostView = Annotated[TenantContext, Depends(require(Permission.COST_VIEW))]
+Close = Annotated[TenantContext, Depends(require(Permission.EVENT_CLOSE))]
+
+
+@router.post(
+    "/event-suppliers/{event_supplier_id}/purchase-orders", status_code=status.HTTP_201_CREATED
+)
+def create_purchase_order(
+    event_supplier_id: UUID, body: PurchaseOrderIn, ctx: Manage, db: DbSession
+) -> PurchaseOrderOut:
+    """Emitir la orden de compra de un proveedor de la lista de contratación."""
+    return purchase_orders.create(db, ctx, event_supplier_id, body)
+
+
+@router.get("/events/{event_id}/purchase-orders")
+def list_purchase_orders(event_id: UUID, ctx: CostView, db: DbSession) -> list[PurchaseOrderOut]:
+    """Las órdenes de compra del evento (llevan precios: solo quien ve costos)."""
+    return purchase_orders.for_event(db, ctx, event_id)
+
+
+@router.post("/purchase-orders/{order_id}/cancel")
+def cancel_purchase_order(
+    order_id: UUID, body: PurchaseOrderCancel, ctx: Manage, db: DbSession
+) -> PurchaseOrderOut:
+    """Anular una orden emitida (queda registrada con el motivo)."""
+    return purchase_orders.cancel(db, ctx, order_id, body)
 
 
 @router.post("/events/{event_id}/tasks", status_code=status.HTTP_201_CREATED)
@@ -159,10 +195,24 @@ def list_piece_updates(piece_id: UUID, ctx: OwnWork, db: DbSession) -> list[Piec
 
 @router.post("/pieces/{piece_id}/updates", status_code=status.HTTP_201_CREATED)
 def add_piece_update(
-    piece_id: UUID, body: PieceUpdateIn, ctx: OwnWork, db: DbSession
+    piece_id: UUID,
+    body: PieceUpdateIn,
+    ctx: OwnWork,
+    db: DbSession,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=100)] = None,
 ) -> PieceUpdateOut:
-    """Subir un avance: foto y/o nota. Producción, o quien tiene la pieza asignada."""
-    return updates.add_update(db, ctx, piece_id, body)
+    """Subir un avance: foto y/o nota. Producción, o quien tiene la pieza asignada. Con
+    Idempotency-Key no se duplica (los avances guardados sin señal se reenvían solos)."""
+    return run_idempotent(
+        db,
+        organization_id=ctx.organization_id,
+        user_id=ctx.user_id,
+        key=idempotency_key,
+        scope="piece_update.create",
+        payload={"piece_id": str(piece_id), **body.model_dump(mode="json")},
+        model=PieceUpdateOut,
+        run=lambda: updates.add_update(db, ctx, piece_id, body),
+    )
 
 
 @router.get("/piece-updates/{update_id}/photo")
@@ -312,6 +362,23 @@ def public_approval_decision(
 def download_event(event_id: UUID, ctx: View, db: DbSession) -> Response:
     """Todo el evento en un .zip ordenado en carpetas (los comprobantes, solo si ve costos)."""
     return bundle.download(db, ctx, event_id)
+
+
+@router.get("/events/{event_id}/storage")
+def event_storage(event_id: UUID, ctx: View, db: DbSession) -> EventStorageOut:
+    """Cuánto ocupan las fotos, notas de voz, planos y archivos subidos del evento."""
+    return release.storage(db, ctx, event_id)
+
+
+@router.post("/events/{event_id}/release-files")
+def release_event_files(
+    event_id: UUID, ctx: Close, db: DbSession, background: BackgroundTasks
+) -> EventStorageOut:
+    """Liberar espacio de un evento cerrado (después de bajar el .zip): borra del storage las
+    fotos, notas de voz, planos y archivos subidos. Comprobantes y OC no se tocan."""
+    out, keys = release.release_files(db, ctx, event_id)
+    background.add_task(delete_from_storage, keys)
+    return out
 
 
 # --- Ficha del lugar ---------------------------------------------------------------------

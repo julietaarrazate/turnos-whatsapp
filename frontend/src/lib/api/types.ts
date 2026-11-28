@@ -49,3 +49,6 @@ export type PlatformOrg = Schemas["PlatformOrgOut"];
 export type PlatformUser = Schemas["PlatformUserOut"];
 export type PlatformSession = Schemas["PlatformSessionOut"];
 export type PlatformActivity = Schemas["PlatformActivityOut"];
+export type EventPayments = Schemas["EventPaymentsOut"];
+export type Payment = Schemas["PaymentOut"];
+export type DuePayments = Schemas["DuePaymentsOut"];
