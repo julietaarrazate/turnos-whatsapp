@@ -390,6 +390,7 @@ SAMPLE_BODIES: dict[tuple[str, str], Body] = {
     ("POST", "/api/v1/budgets/{budget_id}/draft/refresh-costs"): {},
     ("POST", "/api/v1/budgets/{budget_id}/draft/reapply-rules"): {},
     ("POST", "/api/v1/budgets/{budget_id}/proposals"): {},
+    ("POST", "/api/v1/budgets/{budget_id}/proposals/preview"): {},
     ("POST", "/api/v1/proposals/{proposal_id}/revoke"): {},
     ("POST", "/api/v1/events/{event_id}/start-production"): {},
     ("POST", "/api/v1/events/{event_id}/release-files"): {},

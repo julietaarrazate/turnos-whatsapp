@@ -88,6 +88,7 @@ class PublicSnapshot(_Public):
     terms: str | None
     payment_terms: str | None
     branding: PublicBranding | None = None  # propuestas viejas: sin plantilla
+    intro: str | None = None  # texto de presentación
 
 
 class PublicDecision(_Public):
