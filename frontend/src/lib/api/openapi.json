@@ -23725,6 +23725,21 @@
         ]
       }
     },
+    "/api/v1/reminders/run": {
+      "post": {
+        "description": "Resumen de la mañana (lo llama GitHub Actions a diario). Sin clave a propósito: no\ndevuelve nada y cada persona recibe a lo sumo uno por día.",
+        "operationId": "run_reminders_api_v1_reminders_run_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Run Reminders",
+        "tags": [
+          "todos"
+        ]
+      }
+    },
     "/api/v1/reports/profitability": {
       "get": {
         "description": "A-02: rentabilidad estimada y real por evento, cliente o mes (eventos con fecha en el\nrango y presupuesto aceptado).",
@@ -24181,6 +24196,7 @@
         ]
       },
       "post": {
+        "description": "Anotar un pendiente. Si es para otra persona, le llega un aviso al teléfono.",
         "operationId": "create_todo_api_v1_todos_post",
         "requestBody": {
           "content": {

@@ -2946,6 +2946,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reminders/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Reminders
+         * @description Resumen de la mañana (lo llama GitHub Actions a diario). Sin clave a propósito: no
+         *     devuelve nada y cada persona recibe a lo sumo uno por día.
+         */
+        post: operations["run_reminders_api_v1_reminders_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/profitability": {
         parameters: {
             query?: never;
@@ -3055,7 +3076,10 @@ export interface paths {
          */
         get: operations["list_todos_api_v1_todos_get"];
         put?: never;
-        /** Create Todo */
+        /**
+         * Create Todo
+         * @description Anotar un pendiente. Si es para otra persona, le llega un aviso al teléfono.
+         */
         post: operations["create_todo_api_v1_todos_post"];
         delete?: never;
         options?: never;
@@ -13838,6 +13862,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    run_reminders_api_v1_reminders_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
