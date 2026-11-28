@@ -30,5 +30,5 @@ test("crear cuenta: queda esperando aprobación y entra cuando la dueña la apru
   await admin.dispose();
 
   await page.getByRole("button", { name: "Ya me avisaron, volver a revisar" }).click();
-  await expect(page.getByRole("button", { name: /^(Cerrar sesión|Abrir menú)$/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Cerrar sesión|Más)$/ }).first()).toBeVisible();
 });

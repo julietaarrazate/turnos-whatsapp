@@ -100,13 +100,16 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
               {key}
             </button>
           ))}
-          {/* Última fila sin huecos: el 0 ocupa dos lugares y al lado, borrar. */}
+          {/* Última fila como el teclado del teléfono: *, 0 debajo del 8 y borrar. */}
+          <span aria-hidden className="mx-auto flex size-16 items-center justify-center text-3xl font-medium text-white/60">
+            *
+          </span>
           <button
             type="button"
             aria-label="0"
             disabled={busy}
             onClick={() => press("0")}
-            className="col-span-2 flex h-16 items-center justify-center rounded-full bg-white/10 text-2xl font-medium active:bg-white/25"
+            className="mx-auto flex size-16 items-center justify-center rounded-full bg-white/10 text-2xl font-medium active:bg-white/25"
           >
             0
           </button>

@@ -1,9 +1,11 @@
 import re
 from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 
+from app.core.config import get_settings
 from app.core.db import session_scope
 from app.core.security import utcnow
 from app.modules.auth.models import PasswordResetToken
@@ -72,3 +74,18 @@ def test_short_password_is_rejected(client: TestClient) -> None:
     )
     assert response.status_code == 422
     assert response.json()["code"] == "validation_error"
+
+
+def test_a_real_server_without_email_never_logs_the_link(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Sin envío configurado, el link de un solo uso no queda en el registro del servidor."""
+    create_member("owner@example.com")
+    monkeypatch.setattr(get_settings(), "env", "staging")
+    response = client.post("/api/v1/auth/password-reset", json={"email": "owner@example.com"})
+    assert response.status_code == 202
+    logged = capsys.readouterr()
+    assert "email.not_sent" in logged.out + logged.err
+    assert "reset-password" not in logged.out + logged.err
+    assert "owner@example.com" not in logged.out + logged.err
+    assert console_backend.sent == []

@@ -34,8 +34,13 @@ class ConsoleBackend:
         self.sent: list[Email] = []
 
     def send(self, email: Email) -> str | None:
-        self.sent.append(email)
-        log.info("email.console", to=email.to, subject=email.subject, body=email.text)
+        if get_settings().env in ("local", "test"):
+            self.sent.append(email)
+            log.info("email.console", to=email.to, subject=email.subject, body=email.text)
+        else:
+            # En un servidor real sin envío configurado el mail no sale. El texto puede traer
+            # links de un solo uso (contraseña, invitación): nunca va al registro.
+            log.warning("email.not_sent", template=email.template, reason="EMAIL_BACKEND=console")
         return None
 
 

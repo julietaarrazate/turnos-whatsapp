@@ -28,7 +28,7 @@ test("las páginas armadas de antemano traen su CSP con huellas y ninguna pantal
   // Incluye una pantalla con ID: es la plantilla armada de antemano, con el ID de la dirección.
   for (const path of ["/budgets", "/events", "/events/00000000-0000-0000-0000-000000000000/pieces", "/catalog", "/clients", "/suppliers", "/reports", "/settings/members"]) {
     await page.goto(path);
-    await expect(page.getByRole("button", { name: /^(Cerrar sesión|Abrir menú)$/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^(Cerrar sesión|Más)$/ }).first()).toBeVisible();
   }
   // Navegación del lado del cliente (sin recargar).
   await page.getByRole("link", { name: "Presupuestos", exact: true }).filter({ visible: true }).first().click();
