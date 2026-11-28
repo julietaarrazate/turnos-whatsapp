@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 
 import { CommandPalette } from "./command-palette";
 import { ActivityBell } from "@/features/activity/bell";
+import { ChatButton, ChatCount } from "@/features/chat/chat";
 import { OfflineBar } from "@/features/offline/offline-bar";
 import { QuickPhotoDialog } from "@/features/pieces/quick-photo";
 import { ShareApp } from "@/features/share/share-app";
@@ -76,10 +77,12 @@ function CrewShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-bar px-4 text-white print:hidden">
         <OrganizationSwitcher />
         <span className="truncate text-sm text-white/80">· {me.user.name}</span>
+        <span className="ml-auto" />
+        <ChatButton />
         <Link
           href="/settings/account"
           aria-label="Mi perfil"
-          className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"
+          className=" flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"
         >
           <UserRound className="size-5" aria-hidden />
         </Link>
@@ -170,6 +173,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
                 >
                   <Icon className="size-4" aria-hidden />
                   {label}
+                  {href === "/chat" ? <ChatCount /> : null}
                   {phase ? (
                     <span className="ml-auto rounded bg-subtle px-1.5 text-[10px] text-ink-muted">Pronto</span>
                   ) : null}
@@ -211,6 +215,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
         <span className="min-w-0 flex-1 truncate">
           <OrganizationSwitcher />
         </span>
+        <ChatButton />
         <ActivityBell />
       </header>
 

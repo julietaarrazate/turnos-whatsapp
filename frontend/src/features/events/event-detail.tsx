@@ -216,6 +216,7 @@ const TABS: { segment: string; label: string; permission?: Permission }[] = [
   { segment: "", label: "Resumen" },
   { segment: "/pieces", label: "Piezas" },
   { segment: "/files", label: "Archivos" },
+  { segment: "/chat", label: "Chat" },
   { segment: "/budgets", label: "Presupuestos" },
   { segment: "/production", label: "Producción" },
   { segment: "/run-sheet", label: "Hoja de ruta" },

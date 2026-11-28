@@ -13,6 +13,7 @@ from app.modules import (
     auth,
     budgets,
     catalog,
+    chat,
     clients,
     dashboard,
     documents,
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     app.include_router(platform.signup_router)
     app.include_router(printing.router)
     app.include_router(todos.router)
+    app.include_router(chat.router)
     push.install()
     return app
 

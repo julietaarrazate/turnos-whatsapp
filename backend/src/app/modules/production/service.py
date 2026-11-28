@@ -23,7 +23,13 @@ from app.modules.budgets import BaselineLine, baseline_lines
 from app.modules.catalog import SupplierContactInfo, primary_contacts
 from app.modules.events import Event, EventStatus, get_event, start_production
 from app.modules.identity import Membership, MembershipStatus, User
-from app.modules.production.models import EventSupplier, HireStatus, ProductionTask, TaskStatus
+from app.modules.production.models import (
+    EventPiece,
+    EventSupplier,
+    HireStatus,
+    ProductionTask,
+    TaskStatus,
+)
 from app.modules.production.schemas import (
     EventSupplierOut,
     EventSupplierUpdate,
@@ -496,3 +502,16 @@ def mounts_with_open_tasks(
         if 0 <= days_left <= horizon_days:
             out.append(MountSoon(number, name, days_left, count))
     return sorted(out, key=lambda m: (m.days_left, m.number))
+
+
+def assigned_event_ids(db: AppSession, organization_id: UUID, user_id: UUID) -> set[UUID]:
+    """Eventos donde la persona tiene una pieza o una tarea asignada (el taller ve solo esos)."""
+    tasks = select(ProductionTask.event_id).where(
+        ProductionTask.organization_id == organization_id,
+        ProductionTask.assignee_user_id == user_id,
+    )
+    pieces = select(EventPiece.event_id).where(
+        EventPiece.organization_id == organization_id,
+        EventPiece.assignee_user_id == user_id,
+    )
+    return set(db.execute(tasks.union(pieces)).scalars())

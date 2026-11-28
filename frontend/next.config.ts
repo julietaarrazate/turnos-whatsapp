@@ -43,7 +43,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/events/:id((?!_$)[^/]+)", destination: "/events/_" },
         { source: "/events/:id((?!_$)[^/]+)/pieces/:piece((?!_$)[^/]+)", destination: "/events/_/pieces/_" },
-        { source: "/events/:id((?!_$)[^/]+)/:tab(budgets|expenses|files|pieces|payments|production|profitability|run-sheet)", destination: "/events/_/:tab" },
+        { source: "/events/:id((?!_$)[^/]+)/:tab(budgets|chat|expenses|files|pieces|payments|production|profitability|run-sheet)", destination: "/events/_/:tab" },
         { source: "/budgets/:id((?!_$|new$)[^/]+)", destination: "/budgets/_" },
         { source: "/budgets/:id((?!_$|new$)[^/]+)/compare", destination: "/budgets/_/compare" },
         { source: "/catalog/:id((?!_$|new$|import$|bulk-increase$|packages$)[^/]+)", destination: "/catalog/_" },

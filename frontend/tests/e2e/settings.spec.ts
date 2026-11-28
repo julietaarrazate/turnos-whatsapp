@@ -34,7 +34,10 @@ test("la auditoría registra los cambios", async ({ page }) => {
   await login(page, "/settings/organization");
   const name = `Productora Demo ${Date.now() % 1000}`;
   await page.getByLabel("Nombre").fill(name);
+  // Esperar a que el cambio se guarde antes de ir a la auditoría (si no, a veces todavía no está).
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/v1/organization") && r.request().method() === "PATCH");
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  expect((await saved).ok()).toBeTruthy();
   await page.goto("/settings/audit");
   await expect(page.getByText(`Nombre: ${name}`)).toBeVisible();
 });

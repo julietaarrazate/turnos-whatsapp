@@ -44,6 +44,7 @@ from app.modules.catalog.models import (
     SupplierProduct,
     Unit,
 )
+from app.modules.chat import ChatMessage
 from app.modules.clients import Client
 from app.modules.events import EventIn
 from app.modules.finance.models import Expense, Payment
@@ -210,7 +211,13 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
         assignee_user_id=owner.user_id,
         created_by=owner.user_id,
     )
-    s.add_all([hire, task, piece, expense, payment, package, todo])
+    message = ChatMessage(
+        organization_id=owner.organization_id,
+        event_id=budget.event.id,
+        author_user_id=owner.user_id,
+        body="Mensaje ejemplo",
+    )
+    s.add_all([hire, task, piece, expense, payment, package, todo, message])
     s.flush()
     # Un avance de la pieza (solo nota: sin archivo en el storage).
     progress = PieceProgress(
@@ -251,6 +258,7 @@ def _budget_entities(s: Any, owner: Member, ids: dict[str, UUID]) -> dict[str, U
     return {
         "package_id": package.id,
         "todo_id": todo.id,
+        "message_id": message.id,
         "expense_id": expense.id,
         "payment_id": payment.id,
         "event_supplier_id": hire.id,
@@ -311,6 +319,7 @@ PARAM_FACTORIES: dict[str, Callable[[OrgWorld], UUID | int]] = {
     "order_id": lambda w: w.ids["order_id"],
     "package_id": lambda w: w.ids["package_id"],
     "todo_id": lambda w: w.ids["todo_id"],
+    "message_id": lambda w: w.ids["message_id"],
 }
 
 Body = dict[str, Any] | Callable[[OrgWorld], dict[str, Any]]
@@ -414,6 +423,8 @@ SAMPLE_BODIES: dict[tuple[str, str], Body] = {
     ("PATCH", "/api/v1/my-work/tasks/{task_id}"): {"status": "DONE"},
     ("POST", "/api/v1/todos"): {"title": "Llamar al catering", "priority": "URGENT"},
     ("PATCH", "/api/v1/todos/{todo_id}"): {"done": True},
+    ("POST", "/api/v1/chat/messages"): {"body": "Hola equipo"},
+    ("POST", "/api/v1/chat/read"): {},
     ("POST", "/api/v1/pieces/{piece_id}/updates"): {"note": "Letras cortadas"},
     ("POST", "/api/v1/activity/seen"): {},
     ("POST", "/api/v1/events/{event_id}/expected-files"): {"title": "Seguro", "category": "ADMIN"},
