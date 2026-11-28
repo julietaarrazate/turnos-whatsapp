@@ -7,7 +7,7 @@ const PLATFORM_ADMIN = { email: "admin@demo.example.com", password: OWNER.passwo
 
 test("la dueña de la plataforma ve el panel con organizaciones, personas y sesiones", async ({ page }) => {
   await login(page, "/", PLATFORM_ADMIN);
-  const menu = page.getByRole("button", { name: "Abrir menú" });
+  const menu = page.getByRole("button", { name: "Más", exact: true });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: "Administración" }).first().click();
 
@@ -28,7 +28,7 @@ test("la dueña de la plataforma ve el panel con organizaciones, personas y sesi
 
 test("para cualquier otra persona el panel no existe", async ({ page }) => {
   await login(page, "/", OWNER);
-  const menu = page.getByRole("button", { name: "Abrir menú" });
+  const menu = page.getByRole("button", { name: "Más", exact: true });
   if (await menu.isVisible()) await menu.click();
   await expect(page.getByRole("link", { name: "Administración" })).toHaveCount(0);
 
