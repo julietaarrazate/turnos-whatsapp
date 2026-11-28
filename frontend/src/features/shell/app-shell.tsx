@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import { HandieMark } from "@/components/brand/handie-logo";
 import { ROLE_LABELS } from "@/features/auth/roles";
 import { AppLock } from "@/features/account/app-lock";
-import { PasskeyOffer } from "@/features/account/passkey-settings";
 import { useSession } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
 
@@ -96,7 +95,6 @@ function CrewShell({ children }: { children: React.ReactNode }) {
       <AppLock />
       <main className="mx-auto w-full max-w-2xl px-4 pt-6 pb-10">
         <OfflineBar />
-        <PasskeyOffer />
         {children}
       </main>
     </div>
@@ -301,7 +299,6 @@ function FullShell({ children }: { children: React.ReactNode }) {
       <AppLock />
       <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 lg:px-8 lg:pb-10">
         <OfflineBar />
-        <PasskeyOffer />
         {children}
       </main>
 

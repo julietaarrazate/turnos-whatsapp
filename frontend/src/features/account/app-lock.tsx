@@ -1,6 +1,6 @@
 "use client";
 
-import { Delete, Fingerprint } from "lucide-react";
+import { Delete } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -10,9 +10,8 @@ import { api, errorMessage, unwrap } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 
 import { lastActive, markActive, rememberLocked, shouldLock, wasLocked } from "./lock";
-import { passkeyHere, passkeysAvailable, unlockWithPasskey, wasCancelled } from "./passkeys";
 
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const;
+const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
 function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const { me, logout } = useSession();
@@ -20,30 +19,6 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [canBio, setCanBio] = useState(false);
-
-  const unlockWithBio = useCallback(async () => {
-    setError(null);
-    try {
-      await unlockWithPasskey();
-      onUnlock();
-    } catch (err) {
-      if (!wasCancelled(err)) setError(errorMessage(err));
-    }
-  }, [onUnlock]);
-
-  // Con la huella activada en este teléfono, se ofrece sola al abrir (como las apps del banco).
-  const offered = useRef(false);
-  useEffect(() => {
-    void passkeysAvailable().then((ok) => {
-      const here = ok && passkeyHere();
-      setCanBio(here);
-      if (here && !offered.current) {
-        offered.current = true;
-        void unlockWithBio();
-      }
-    });
-  }, [unlockWithBio]);
 
   async function check(value: string) {
     setBusy(true);
@@ -95,7 +70,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           <HandieMark className="size-14" />
         </div>
         <p className="mt-5 text-2xl font-bold tracking-tight">Hola, {first}</p>
-        <p className="mt-1 text-sm text-white/70">{canBio ? "Usá tu huella o tu PIN" : "Ingresá tu PIN para seguir"}</p>
+        <p className="mt-1 text-sm text-white/70">Ingresá tu PIN para seguir</p>
 
         <div aria-label={`${pin.length} de 4 números`} className="mt-7 flex gap-5" role="status">
           {[0, 1, 2, 3].map((i) => (
@@ -113,49 +88,40 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         </p>
 
         <div className="mt-4 grid w-full grid-cols-3 gap-x-6 gap-y-4">
-          {KEYS.map((key, i) =>
-            key === "" ? (
-              canBio ? (
-                <button
-                  key="bio"
-                  type="button"
-                  aria-label="Usar huella o cara"
-                  onClick={() => void unlockWithBio()}
-                  className="mx-auto flex size-16 items-center justify-center rounded-full text-white active:bg-white/15"
-                >
-                  <Fingerprint className="size-8" aria-hidden />
-                </button>
-              ) : (
-                <span key={i} />
-              )
-            ) : (
-              <button
-                key={key}
-                type="button"
-                aria-label={key === "del" ? "Borrar" : key}
-                disabled={busy}
-                onClick={() => press(key)}
-                className={cn(
-                  "mx-auto flex size-16 items-center justify-center rounded-full text-2xl font-medium",
-                  key === "del" ? "text-white/80 active:bg-white/15" : "bg-white/10 active:bg-white/25",
-                )}
-              >
-                {key === "del" ? <Delete className="size-6" aria-hidden /> : key}
-              </button>
-            ),
-          )}
+          {DIGITS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={key}
+              disabled={busy}
+              onClick={() => press(key)}
+              className="mx-auto flex size-16 items-center justify-center rounded-full bg-white/10 text-2xl font-medium active:bg-white/25"
+            >
+              {key}
+            </button>
+          ))}
+          {/* Última fila sin huecos: el 0 ocupa dos lugares y al lado, borrar. */}
+          <button
+            type="button"
+            aria-label="0"
+            disabled={busy}
+            onClick={() => press("0")}
+            className="col-span-2 flex h-16 items-center justify-center rounded-full bg-white/10 text-2xl font-medium active:bg-white/25"
+          >
+            0
+          </button>
+          <button
+            type="button"
+            aria-label="Borrar"
+            disabled={busy}
+            onClick={() => press("del")}
+            className="mx-auto flex size-16 items-center justify-center rounded-full text-white/80 active:bg-white/15"
+          >
+            <Delete className="size-6" aria-hidden />
+          </button>
         </div>
 
         <div className="mt-auto flex flex-col items-center gap-3 pt-8">
-          {canBio ? (
-            <button
-              type="button"
-              onClick={() => void unlockWithBio()}
-              className="flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-brand shadow-lg shadow-black/20 active:opacity-90"
-            >
-              <Fingerprint className="size-5" aria-hidden /> Usar huella o cara
-            </button>
-          ) : null}
           <button type="button" onClick={() => void logout()} className="text-sm text-white/70 underline-offset-4 hover:underline">
             Salir y entrar con otra cuenta
           </button>
