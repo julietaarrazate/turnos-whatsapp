@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { PRODUCTION, login } from "./helpers";
 
+const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
+
 test("charlar en el chat del equipo, mencionar a alguien y pasar un mensaje a Pendientes", async ({ page, browser, baseURL }, testInfo) => {
   const text = `Mañana cargamos a las 8 ${testInfo.project.name}-${Date.now()}`;
   await login(page, "/chat");
@@ -35,4 +37,16 @@ test("charlar en el chat del equipo, mencionar a alguien y pasar un mensaje a Pe
   await expect(page.getByText("Anotado en Pendientes")).toBeVisible();
   await page.goto("/my-work");
   await expect(page.getByRole("main")).toContainText(text);
+
+  // Una foto sola, sin texto: se ve en la charla y la lista dice "📷 Foto".
+  await page.goto("/chat?canal=general");
+  await page.getByLabel("Elegir foto").setInputFiles({ name: "stand.jpg", mimeType: "image/jpeg", buffer: JPEG });
+  await expect(page.getByAltText("Foto para mandar")).toBeVisible();
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByAltText("Foto para mandar")).toHaveCount(0);
+  const photo = page.getByRole("region", { name: "Chat" }).getByRole("img", { name: /^Foto de / }).last();
+  await expect(photo).toBeVisible();
+  const src = await photo.getAttribute("src");
+  const served = await page.request.get(src!, { headers: { "X-Requested-With": "fetch" } });
+  expect(served.headers()["content-type"]).toBe("image/jpeg");
 });

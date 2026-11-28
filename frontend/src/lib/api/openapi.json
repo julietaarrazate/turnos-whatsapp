@@ -2995,7 +2995,9 @@
           "PROGRESS_PHOTO",
           "PIECE_PLAN",
           "VOICE_NOTE",
-          "EVENT_FILE"
+          "EVENT_FILE",
+          "CHAT_PHOTO",
+          "CHAT_AUDIO"
         ],
         "title": "DocumentKind",
         "type": "string"
@@ -7375,9 +7377,19 @@
       },
       "MessageIn": {
         "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "body": {
+            "default": "",
             "maxLength": 4000,
-            "minLength": 1,
             "title": "Body",
             "type": "string"
           },
@@ -7401,11 +7413,18 @@
             "maxItems": 20,
             "title": "Mentions",
             "type": "array"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
-        "required": [
-          "body"
-        ],
         "title": "MessageIn",
         "type": "object"
       },
@@ -7452,6 +7471,14 @@
             ],
             "title": "Event Id"
           },
+          "has_audio": {
+            "title": "Has Audio",
+            "type": "boolean"
+          },
+          "has_photo": {
+            "title": "Has Photo",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -7476,6 +7503,8 @@
           "author_name",
           "body",
           "mentions",
+          "has_photo",
+          "has_audio",
           "created_at",
           "mine",
           "can_delete"
@@ -18573,6 +18602,92 @@
           }
         },
         "summary": "Delete Message",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/chat/messages/{message_id}/audio": {
+      "get": {
+        "description": "La nota de voz de un mensaje (para quien ve ese chat).",
+        "operationId": "message_audio_api_v1_chat_messages__message_id__audio_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mp4": {},
+              "audio/webm": {},
+              "image/jpeg": {},
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Message Audio",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/chat/messages/{message_id}/photo": {
+      "get": {
+        "description": "La foto de un mensaje (para quien ve ese chat).",
+        "operationId": "message_photo_api_v1_chat_messages__message_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/mp4": {},
+              "audio/webm": {},
+              "image/jpeg": {},
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Message Photo",
         "tags": [
           "chat"
         ]

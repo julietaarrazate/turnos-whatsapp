@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app.core.db import DbContext, session_scope
 from app.modules.chat.models import ChatMessage
+from app.modules.chat.service import preview
 from app.modules.events import Event
 from app.modules.identity import User
 from app.modules.push import Message, send_to
@@ -18,7 +19,13 @@ def mentions(organization_id: UUID, message_id: UUID, user_ids: set[UUID]) -> No
     try:
         with session_scope(DbContext(organization_id=organization_id)) as db:
             row = db.execute(
-                select(ChatMessage.event_id, ChatMessage.body, User.name)
+                select(
+                    ChatMessage.event_id,
+                    ChatMessage.body,
+                    ChatMessage.photo_document_id,
+                    ChatMessage.audio_document_id,
+                    User.name,
+                )
                 .join(User, User.id == ChatMessage.author_user_id)
                 .where(
                     ChatMessage.id == message_id,
@@ -37,7 +44,7 @@ def mentions(organization_id: UUID, message_id: UUID, user_ids: set[UUID]) -> No
                 ).first()
                 where = f"#{event.number} {event.name}" if event else "un evento"
             channel = str(row.event_id) if row.event_id else "general"
-            text = row.body if len(row.body) <= 160 else row.body[:157] + "…"
+            text = preview(row.body, row.photo_document_id, row.audio_document_id)
             send_to(
                 db,
                 user_ids,

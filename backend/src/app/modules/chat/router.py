@@ -1,7 +1,7 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response, status
 
 from app.core.db import DbSession
 from app.core.permissions import Permission
@@ -58,3 +58,20 @@ def mark_read(body: ReadIn, ctx: Member, db: DbSession) -> None:
 def list_people(ctx: Member, db: DbSession, event_id: UUID | None = None) -> list[Person]:
     """A quién se puede mencionar en este chat."""
     return service.people(db, ctx, event_id)
+
+
+_FILE: dict[int | str, dict[str, Any]] = {
+    200: {"content": {"image/jpeg": {}, "image/png": {}, "audio/webm": {}, "audio/mp4": {}}}
+}
+
+
+@router.get("/messages/{message_id}/photo", response_class=Response, responses=_FILE)
+def message_photo(message_id: UUID, ctx: Member, db: DbSession) -> Response:
+    """La foto de un mensaje (para quien ve ese chat)."""
+    return service.attachment(db, ctx, message_id, "photo")
+
+
+@router.get("/messages/{message_id}/audio", response_class=Response, responses=_FILE)
+def message_audio(message_id: UUID, ctx: Member, db: DbSession) -> Response:
+    """La nota de voz de un mensaje (para quien ve ese chat)."""
+    return service.attachment(db, ctx, message_id, "audio")

@@ -161,3 +161,43 @@ def test_mentions_ping_only_who_was_mentioned_and_can_see(monkeypatch: pytest.Mo
     assert devices["viewer"] not in sent
     assert devices["owner"] not in sent
     assert _channel(manager, event_id)["mentioned"] is True
+
+
+def test_photo_and_voice_note_only_for_who_sees_the_chat() -> None:
+    from tests.production.test_piece_updates import JPEG, WEBM, _audio, _photo  # noqa: PLC0415
+
+    world = build_org("a")
+    event_id = str(world.ids["event_id"])
+    owner = logged_in(world.members[Role.OWNER])
+    sent = owner.post(
+        "/api/v1/chat/messages", json={"event_id": event_id, "photo": _photo(), "audio": _audio()}
+    )
+    assert sent.status_code == 201, sent.text
+    message = sent.json()
+    assert message["body"] == ""
+    assert (message["has_photo"], message["has_audio"]) == (True, True)
+    assert _channel(owner, event_id)["last"]["body"] == "📷 Foto"
+
+    manager = logged_in(world.members[Role.MANAGER])
+    photo = manager.get(f"/api/v1/chat/messages/{message['id']}/photo")
+    assert photo.status_code == 200
+    assert photo.content == JPEG
+    audio = manager.get(f"/api/v1/chat/messages/{message['id']}/audio")
+    assert audio.headers["content-type"] == "audio/webm"
+    assert audio.content == WEBM
+
+    # El taller sin nada asignado en ese evento no la ve; otra organización tampoco.
+    crew = logged_in(world.members[Role.CREW])
+    assert crew.get(f"/api/v1/chat/messages/{message['id']}/photo").status_code == 404
+    stranger = logged_in(build_org("b").members[Role.OWNER])
+    assert stranger.get(f"/api/v1/chat/messages/{message['id']}/photo").status_code == 404
+    # Un mensaje sin nada no se manda; una foto que no es foto, tampoco.
+    empty = owner.post("/api/v1/chat/messages", json={"event_id": event_id, "body": "  "})
+    assert (empty.status_code, empty.json()["code"]) == (422, "empty_message")
+    fake = owner.post(
+        "/api/v1/chat/messages", json={"body": "x", "photo": _photo(WEBM, "foto.jpg")}
+    )
+    assert fake.status_code == 415
+    # Borrado: ya no se ve ni la foto.
+    assert owner.delete(f"/api/v1/chat/messages/{message['id']}").status_code == 204
+    assert manager.get(f"/api/v1/chat/messages/{message['id']}/photo").status_code == 404
