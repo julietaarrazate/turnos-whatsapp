@@ -6,8 +6,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useSession } from "@/features/auth/session";
 import { FollowUpCard } from "@/features/budgets/follow-up-card";
 import { DashboardView } from "@/features/dashboard/dashboard";
-import { MyWork } from "@/features/my-work/my-work";
 import { StorageWarning } from "@/features/settings/storage-meter";
+import { Todos } from "@/features/todos/todos";
 
 function greeting(): string {
   const hour = Number(
@@ -20,8 +20,8 @@ export default function DashboardPage() {
   const { me, can } = useSession();
   const firstName = me.user.name.split(" ")[0];
   const title = `${greeting()}, ${firstName}`;
-  // Taller/montaje: su inicio es lo que tiene asignado.
-  if (!can("org.view")) return <MyWork />;
+  // Taller/montaje: su inicio son sus pendientes (lo asignado y lo que anota).
+  if (!can("org.view")) return <Todos />;
   if (can("dashboard.view")) {
     return (
       <div className="flex flex-col gap-5">
@@ -37,7 +37,7 @@ export default function DashboardPage() {
       <section className="rounded-xl border border-line bg-surface p-6 text-sm text-ink-muted">
         Lo que tenés asignado está en{" "}
         <Link href="/my-work" className="text-accent underline">
-          Mis tareas
+          Pendientes
         </Link>
         , y los eventos en{" "}
         <Link href="/events" className="text-accent underline">

@@ -5,7 +5,7 @@ import { CREW, H, PRODUCTION, eventInProduction, json, login } from "./helpers";
 // Alcanza la firma JPEG: el servidor mira el contenido. Es chica, así que no se achica.
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)]);
 
-test("el taller saca una foto de avance desde Mis tareas y producción la ve en la ficha", async ({ page, browser, baseURL }, testInfo) => {
+test("el taller saca una foto de avance desde Pendientes y producción la ve en la ficha", async ({ page, browser, baseURL }, testInfo) => {
   const suffix = `${testInfo.project.name}-avance-${Date.now()}`;
   await login(page);
   const members = (await (await page.request.get("/api/v1/members", { headers: H })).json()) as { user_id: string; email: string }[];
@@ -68,9 +68,9 @@ test("producción: la cámara está a un toque (en el celular, el botón del med
   const production = await context.newPage();
   await login(production, "/", PRODUCTION);
   if (isMobile) {
-    // Barra de producción: Inicio · Eventos · [cámara] · Mis tareas · Más (Actividad, en la campanita).
+    // Barra de producción: Inicio · Eventos · [cámara] · Pendientes · Más (Actividad, en la campanita).
     const bar = production.getByRole("navigation", { name: "Principal" }).last();
-    await expect(bar.getByRole("link", { name: "Mis tareas" })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "Pendientes" })).toBeVisible();
     await expect(bar.getByRole("button", { name: "Más" })).toBeVisible();
     await expect(bar.getByRole("link", { name: "Presupuestos" })).toHaveCount(0);
   }

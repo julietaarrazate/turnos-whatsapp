@@ -1,7 +1,7 @@
-import { MyWork } from "@/features/my-work/my-work";
+import { Todos } from "@/features/todos/todos";
 
-export const metadata = { title: "Mis tareas" };
+export const metadata = { title: "Pendientes" };
 
 export default function Page() {
-  return <MyWork />;
+  return <Todos />;
 }
