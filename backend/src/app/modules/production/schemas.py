@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.modules.events import EventStatus
 from app.modules.production.models import (
     FileCategory,
     HireStatus,
@@ -403,3 +404,45 @@ class EventVenueOut(BaseModel):
     sheet: VenueSheetOut | None
     other_events: int  # cuántos otros eventos se hicieron en el mismo lugar
     can_edit: bool
+
+
+# --- Calendario --------------------------------------------------------------------------
+
+
+class CalendarEvent(BaseModel):
+    id: UUID
+    number: int
+    name: str
+    client_name: str
+    status: EventStatus
+    setup_from: date  # primer día de armado (= start_date si no hay armado)
+    start_date: date
+    end_date: date
+    teardown_to: date  # último día de desarme (= end_date si no hay desarme)
+
+
+class CalendarTask(BaseModel):
+    id: UUID
+    title: str
+    due_date: date
+    assignee_name: str | None
+    event_id: UUID
+    event_number: int
+    event_name: str
+
+
+class CalendarPiece(BaseModel):
+    id: UUID
+    name: str
+    status: PieceStatus
+    due_date: date
+    assignee_name: str | None
+    event_id: UUID
+    event_number: int
+    event_name: str
+
+
+class CalendarOut(BaseModel):
+    events: list[CalendarEvent]
+    tasks: list[CalendarTask]
+    pieces: list[CalendarPiece]

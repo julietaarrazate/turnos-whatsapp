@@ -1,8 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Response, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.core.db import DbSession
 from app.core.permissions import Permission
@@ -12,6 +12,7 @@ from app.modules.production import (
     activity,
     approvals,
     bundle,
+    calendar,
     files,
     my_work,
     pieces,
@@ -25,6 +26,7 @@ from app.modules.production.schemas import (
     ActivitySeenIn,
     ApprovalDecisionIn,
     ApprovalLinkOut,
+    CalendarOut,
     EventFileIn,
     EventFilesOut,
     EventSupplierOut,
@@ -61,6 +63,17 @@ Token = Annotated[str, Path(min_length=20, max_length=100)]
 View = Annotated[TenantContext, Depends(require(Permission.ORG_VIEW))]
 Manage = Annotated[TenantContext, Depends(require(Permission.PRODUCTION_MANAGE))]
 OwnWork = Annotated[TenantContext, Depends(require(Permission.WORK_OWN))]
+
+
+@router.get("/calendar")
+def get_calendar(
+    ctx: View,
+    db: DbSession,
+    start: Annotated[date, Query()],
+    end: Annotated[date, Query()],
+) -> CalendarOut:
+    """Eventos (con armado y desarme), tareas y piezas con fecha entre ``start`` y ``end``."""
+    return calendar.calendar(db, ctx, start, end)
 
 
 @router.post("/events/{event_id}/start-production")
