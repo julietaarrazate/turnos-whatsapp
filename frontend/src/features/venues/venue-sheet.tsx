@@ -13,7 +13,7 @@ import { formatDate } from "@/lib/format/date";
 type Sheet = Schemas["VenueSheetOut"];
 type SheetIn = Schemas["VenueSheetIn"];
 
-const venueKey = (eventId: string) => ["venue-sheet", eventId] as const;
+export const venueKey = (eventId: string) => ["venue-sheet", eventId] as const;
 
 /** Lo que se pregunta siempre antes de montar en un lugar. */
 export const FIELDS: { key: keyof SheetIn; label: string; placeholder: string; long?: boolean }[] = [

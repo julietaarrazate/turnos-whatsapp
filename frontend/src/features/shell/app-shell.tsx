@@ -73,7 +73,7 @@ function CrewShell({ children }: { children: React.ReactNode }) {
   const { me, logout } = useSession();
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-bar px-4 text-white">
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-bar px-4 text-white print:hidden">
         <OrganizationSwitcher />
         <span className="truncate text-sm text-white/80">· {me.user.name}</span>
         <Link
@@ -127,9 +127,9 @@ function FullShell({ children }: { children: React.ReactNode }) {
   }, [sent]);
 
   return (
-    <div className="min-h-dvh lg:pl-60">
+    <div className="min-h-dvh lg:pl-60 print:pl-0">
       {/* Sidebar (desktop) */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface lg:flex print:hidden">
         <div className="flex h-14 items-center gap-2 bg-bar px-4 text-white">
           <span className="min-w-0 flex-1">
             <OrganizationSwitcher />
@@ -207,7 +207,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Header (mobile) */}
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-bar px-2 text-white lg:hidden">
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-bar px-2 text-white lg:hidden print:hidden">
         <button
           type="button"
           aria-label="Abrir menú"
@@ -305,7 +305,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
       {/* Barra inferior (mobile): al alcance del pulgar */}
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
       >
         <ul className="grid h-[4.5rem] grid-cols-5">
           {bar.left.map(byHref).map(({ href, label, icon: Icon }) => (

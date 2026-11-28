@@ -218,6 +218,7 @@ const TABS: { segment: string; label: string; permission?: Permission }[] = [
   { segment: "/files", label: "Archivos" },
   { segment: "/budgets", label: "Presupuestos" },
   { segment: "/production", label: "Producción" },
+  { segment: "/run-sheet", label: "Hoja de ruta" },
   { segment: "/expenses", label: "Gastos", permission: "cost.view" }, // los gastos son costos
   { segment: "/profitability", label: "Rentabilidad", permission: "margin.view" },
 ];
@@ -235,7 +236,7 @@ export function EventShell({ id, children }: { id: string; children: React.React
       <Link href="/events" className="mb-3 inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Eventos
       </Link>
-      <header className="mb-3">
+      <header className="mb-3 print:hidden">
         <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
           #{data.number} · {data.name} <EventStatusBadge status={data.status} />
         </h1>
@@ -250,7 +251,7 @@ export function EventShell({ id, children }: { id: string; children: React.React
           {data.city ? ` · ${data.city}` : ""}
         </p>
       </header>
-      <nav aria-label="Secciones del evento" className="-mx-4 mb-4 overflow-x-auto border-b border-line px-4 lg:mx-0 lg:px-0">
+      <nav aria-label="Secciones del evento" className="-mx-4 mb-4 overflow-x-auto border-b border-line px-4 lg:mx-0 lg:px-0 print:hidden">
         <ul className="flex gap-1">
           {TABS.filter((tab) => !tab.permission || can(tab.permission)).map((tab) => {
             const href = `/events/${id}${tab.segment}`;

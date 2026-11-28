@@ -22,7 +22,7 @@ type Task = Schemas["TaskOut"];
 
 export const productionKey = (id: string) => [...EVENTS_KEY, "production", id] as const;
 
-const HIRE: Record<Supplier["status"], { label: string; tone: string }> = {
+export const HIRE: Record<Supplier["status"], { label: string; tone: string }> = {
   TO_HIRE: { label: "Cotizado", tone: "bg-warning/15 text-warning" },
   CONFIRMED: { label: "Confirmado", tone: "bg-accent/10 text-accent" },
   INVOICED: { label: "Factura cargada", tone: "bg-warning/15 text-warning" },
