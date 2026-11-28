@@ -28,7 +28,7 @@ test("sin señal: la hoja de ruta abre con lo guardado y el gasto anotado se man
 
   await page.getByRole("link", { name: "Gastos" }).click();
   const form = page.getByRole("form", { name: "Nuevo gasto" });
-  await form.getByLabel("Monto").fill("1.234");
+  await form.getByRole("textbox", { name: "Monto" }).fill("1.234");
   await form.getByLabel("Descripción").fill(`Flete ${suffix}`);
   await form.getByLabel("Categoría").selectOption({ index: 1 });
   await form.getByRole("button", { name: "Guardar gasto" }).click();
