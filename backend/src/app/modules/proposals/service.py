@@ -37,6 +37,7 @@ from app.modules.events import (
 )
 from app.modules.identity import Organization, User
 from app.modules.notifications import Email
+from app.modules.printing import branding_for
 from app.modules.proposals.models import (
     ACTIVE,
     DECIDED,
@@ -222,6 +223,7 @@ def create_proposal(
     db.flush()
 
     org = db.get(Organization, ctx.organization_id)
+    brand = branding_for(db, ctx.organization_id)
     number = next_number(db, ctx.organization_id, "proposal")
     valid_until = today_ar() + timedelta(days=body.valid_days)
     snapshot = public_snapshot(
@@ -237,6 +239,9 @@ def create_proposal(
         "valid_until": valid_until.isoformat(),
         "terms": (body.terms or "").strip() or None,
         "payment_terms": (body.payment_terms or "").strip() or None,
+        "branding": brand.model_dump(
+            include={"logo", "color", "email", "phone", "website", "address", "footer"}
+        ),
     }
     PublicSnapshot.model_validate(snapshot)  # lista blanca: falla si se coló una clave
     token = new_token()

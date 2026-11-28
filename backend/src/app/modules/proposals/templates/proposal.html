@@ -1,68 +1,43 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>Propuesta #{{ p.proposal_number }} · {{ p.title }}</title>
-<style>
-  @page {
-    size: A4;
-    margin: 18mm 16mm 20mm;
-    @bottom-left { content: element(footer); }
-    @bottom-right { content: "Página " counter(page) " de " counter(pages); font-family: "DejaVu Sans", Arial, sans-serif; font-size: 8pt; color: #6b7280; }
-  }
-  * { box-sizing: border-box; }
-  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; color: #111827; line-height: 1.4; }
-  .org { color: #3b4fd8; font-weight: 600; font-size: 10pt; margin: 0; }
-  h1 { font-size: 18pt; margin: 2mm 0 1mm; }
-  .muted { color: #6b7280; }
-  header { border-bottom: 1px solid #e5e7eb; padding-bottom: 4mm; margin-bottom: 6mm; }
-  header p { margin: 0.5mm 0; }
-  section { margin-bottom: 5mm; }
-  .section-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 11pt; margin-bottom: 1.5mm; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: 2mm 0; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
-  td.amount { text-align: right; white-space: nowrap; padding-left: 4mm; }
+{% extends "base.html" %}
+{% block title %}Propuesta #{{ p.proposal_number }} · {{ p.title }}{% endblock %}
+{% block style %}
+  .section-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 10.5pt; margin: 5mm 0 1mm; color: {{ brand.color }}; }
   .desc { white-space: pre-line; }
-  .detail { font-size: 8.5pt; color: #6b7280; }
-  .totals { margin-left: auto; width: 75mm; border: 1px solid #e5e7eb; border-radius: 2mm; padding: 2mm 4mm; page-break-inside: avoid; }
-  .totals div { display: flex; justify-content: space-between; padding: 0.6mm 0; }
-  .totals .grand { border-top: 1px solid #e5e7eb; margin-top: 1mm; padding-top: 2mm; font-weight: 700; font-size: 12pt; }
-  h2 { font-size: 10.5pt; margin: 4mm 0 1mm; }
-  .terms { white-space: pre-line; color: #374151; }
-  tr { page-break-inside: avoid; }
-  /* Pie con datos de la productora: elemento HTML (escapado), no texto dentro del CSS. */
-  .footer { position: running(footer); font-size: 8pt; color: #6b7280; }
-</style>
-</head>
-<body>
-<div class="footer">{{ p.organization.legal_name or p.organization.name }}{% if p.organization.tax_id %} · CUIT {{ p.organization.tax_id }}{% endif %}</div>
-<header>
-  <p class="org">{{ p.organization.name }}</p>
+  .detail { font-size: 8pt; color: #5b5f76; }
+{% endblock %}
+{% block content %}
+<div class="title">
+  <p class="kind">Propuesta Nº {{ p.proposal_number }}</p>
   <h1>{{ p.title }}</h1>
-  <p class="muted">Propuesta #{{ p.proposal_number }} para {{ p.client.name or "" }}{% if p.event.start_date %} · {{ p.event.start_date | day }}{% endif %}{% if p.event.venue %} · {{ p.event.venue }}{% endif %}{% if p.event.city %} · {{ p.event.city }}{% endif %}</p>
-  <p class="muted">Válida hasta el {{ p.valid_until | day }} · Presupuesto #{{ p.budget_number }} v{{ p.version_no }}</p>
-</header>
+  {% if p.client.name %}<p>Para <strong>{{ p.client.name }}</strong></p>{% endif %}
+</div>
+
+<div class="meta">
+  {% if p.event.name %}<div><span>Evento</span><b>{{ p.event.name }}</b></div>{% endif %}
+  {% if p.event.start_date %}<div><span>Fecha</span><b>{{ p.event.start_date | day }}{% if p.event.end_date and p.event.end_date != p.event.start_date %} al {{ p.event.end_date | day }}{% endif %}</b></div>{% endif %}
+  {% if p.event.venue or p.event.city %}<div><span>Lugar</span><b>{{ [p.event.venue, p.event.city] | select | join(", ") }}</b></div>{% endif %}
+  <div><span>Válida hasta</span><b>{{ p.valid_until | day }}</b></div>
+  <div><span>Presupuesto</span><b>#{{ p.budget_number }} v{{ p.version_no }}</b></div>
+</div>
 
 {% set detailed = p.display_mode == "DETAILED" %}
 {% for section in p.sections %}
-<section>
-  <div class="section-head"><span>{{ section.title }}</span>{% if section.total %}<span>{{ money(section.total) }}</span>{% endif %}</div>
-  <table>
-    {% for item in section["items"] %}
-    <tr>
-      <td>
-        <div class="desc">{{ item.description }}</div>
-        <div class="detail">{{ item.quantity | qty }} {{ item.unit }}{% if item.days %} × {{ item.days }} {{ "día" if item.days == 1 else "días" }}{% endif %}{% if detailed and item.unit_price %} · {{ money(item.unit_price) }} c/u{% endif %}</div>
-      </td>
-      {% if item.price_label %}<td class="amount">{{ "Bonificado" if item.price_label == "BONIFICADO" else "A definir" }}</td>
-      {% elif detailed and item.amount %}<td class="amount">{{ money(item.amount) }}</td>{% endif %}
-    </tr>
-    {% endfor %}
-  </table>
-</section>
+<div class="section-head"><span>{{ section.title }}</span>{% if section.total %}<span>{{ money(section.total) }}</span>{% endif %}</div>
+<table>
+  {% for item in section["items"] %}
+  <tr>
+    <td>
+      <div class="desc">{{ item.description }}</div>
+      <div class="detail">{{ item.quantity | qty }} {{ item.unit }}{% if item.days %} × {{ item.days }} {{ "día" if item.days == 1 else "días" }}{% endif %}{% if detailed and item.unit_price %} · {{ money(item.unit_price) }} c/u{% endif %}</div>
+    </td>
+    {% if item.price_label %}<td class="num">{{ "Bonificado" if item.price_label == "BONIFICADO" else "A definir" }}</td>
+    {% elif detailed and item.amount %}<td class="num">{{ money(item.amount) }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+</table>
 {% endfor %}
 
-<div class="totals">
+<div class="totals box">
   {% if p.iva_display != "IVA_INCLUDED" %}
     {% if p.totals.global_discount or p.totals.management_fee %}
     <div><span>Subtotal</span><span>{{ money(p.totals.subtotal) }}</span></div>
@@ -84,11 +59,10 @@
 
 {% if p.payment_terms %}
 <h2>Forma de pago</h2>
-<p class="terms">{{ p.payment_terms }}</p>
+<p class="pre">{{ p.payment_terms }}</p>
 {% endif %}
 {% if p.terms %}
 <h2>Condiciones</h2>
-<p class="terms">{{ p.terms }}</p>
+<p class="pre">{{ p.terms }}</p>
 {% endif %}
-</body>
-</html>
+{% endblock %}

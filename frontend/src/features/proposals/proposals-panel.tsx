@@ -12,6 +12,7 @@ import { useSession } from "@/features/auth/session";
 import { AttachmentField, AttachmentLink, type UploadedDocument, useUpload } from "@/features/documents/attachment";
 import { budgetKey, EVENTS_KEY } from "@/features/budgets/keys";
 import type { BudgetEditor } from "@/features/budgets/use-budget-editor";
+import { useBranding } from "@/features/settings/branding-settings";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
 import type { Budget, Proposal, Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -66,6 +67,7 @@ function SendDialog({ budget, editor, onSent }: { budget: Budget; editor: Budget
   const [sending, setSending] = useState(false);
   useEffect(() => dialog.current?.showModal(), []);
   const draft = budget.version.status === "DRAFT";
+  const brand = useBranding();
   return (
     <dialog
       ref={dialog}
@@ -137,9 +139,19 @@ function SendDialog({ budget, editor, onSent }: { budget: Budget; editor: Budget
             { value: "IVA_INCLUDED", label: "IVA incluido" },
           ]}
         />
-        <TextField label="Vigencia (días)" name="valid_days" type="number" min={1} max={120} defaultValue={7} />
-        <TextAreaField label="Forma de pago (opcional)" name="payment_terms" rows={2} maxLength={2000} placeholder="Ej.: 50 % al confirmar, saldo 7 días antes del evento" />
-        <TextAreaField label="Condiciones (opcional)" name="terms" rows={3} maxLength={5000} />
+        {/* Vienen de la plantilla (Configuración → Documentos); se pueden cambiar para esta propuesta. */}
+        <div key={brand.data ? "plantilla" : "vacio"} className="flex flex-col gap-4">
+          <TextField label="Vigencia (días)" name="valid_days" type="number" min={1} max={120} defaultValue={brand.data?.valid_days ?? 7} />
+          <TextAreaField
+            label="Forma de pago (opcional)"
+            name="payment_terms"
+            rows={2}
+            maxLength={2000}
+            defaultValue={brand.data?.payment_terms ?? ""}
+            placeholder="Ej.: 50 % al confirmar, saldo 7 días antes del evento"
+          />
+          <TextAreaField label="Condiciones (opcional)" name="terms" rows={3} maxLength={5000} defaultValue={brand.data?.terms ?? ""} />
+        </div>
         <TextField
           label="Enviar por email a (opcional)"
           name="email_to"
