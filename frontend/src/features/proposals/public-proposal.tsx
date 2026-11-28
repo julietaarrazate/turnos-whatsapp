@@ -61,6 +61,8 @@ export function PublicProposalView({ data, token }: { data: PublicProposal; toke
         </a>
       </header>
 
+      {p.intro ? <p className="whitespace-pre-line">{p.intro}</p> : null}
+
       {notice ? (
         <div role="status" className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
           {notice}

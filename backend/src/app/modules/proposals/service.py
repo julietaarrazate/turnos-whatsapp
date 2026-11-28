@@ -3,7 +3,7 @@
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -21,6 +21,7 @@ from app.modules.budgets import (
     DisplayMode,
     IvaDisplay,
     budget_event_id,
+    current_version_id,
     ensure_budget,
     freeze_for_proposal,
     public_snapshot,
@@ -37,7 +38,7 @@ from app.modules.events import (
 )
 from app.modules.identity import Organization, User
 from app.modules.notifications import Email
-from app.modules.printing import branding_for
+from app.modules.printing import branding_for, html_to_pdf
 from app.modules.proposals.models import (
     ACTIVE,
     DECIDED,
@@ -47,7 +48,7 @@ from app.modules.proposals.models import (
     ProposalActivity,
     ProposalStatus,
 )
-from app.modules.proposals.pdf import render_pdf
+from app.modules.proposals.pdf import render_html, render_pdf
 from app.modules.proposals.public_schemas import (
     AcceptIn,
     PublicDecision,
@@ -56,6 +57,7 @@ from app.modules.proposals.public_schemas import (
     RejectIn,
 )
 from app.modules.proposals.schemas import ApproveIn, ProposalCreated, ProposalIn, ProposalOut
+from app.modules.proposals.word import proposal_docx
 
 PUBLIC_PATH = "/p/"
 # Los que arman la vista previa del link (WhatsApp, Telegram, Slack…) no son el cliente.
@@ -203,6 +205,58 @@ def _sent_emails(
     ]
 
 
+def _snapshot(
+    db: AppSession,
+    ctx: TenantContext,
+    version_id: UUID,
+    body: ProposalIn,
+    *,
+    number: int,
+    valid_until: date,
+    allow_draft: bool = False,
+) -> dict[str, Any]:
+    """Lo que ve el cliente (lista blanca), con la plantilla de la productora y los textos que
+    se editaron antes de mandar. Lo usan la propuesta y su vista previa."""
+    org = db.get(Organization, ctx.organization_id)
+    brand = branding_for(db, ctx.organization_id)
+    snapshot = public_snapshot(
+        db,
+        version_id,
+        display_mode=body.display_mode,
+        iva_display=body.iva_display,
+        allow_draft=allow_draft,
+    )
+    title = (body.title or "").strip()
+    snapshot |= {
+        "proposal_number": number,
+        "organization": {
+            "name": org.name if org else "",
+            "legal_name": org.legal_name if org else None,
+            "tax_id": org.tax_id if org else None,
+        },
+        "valid_until": valid_until.isoformat(),
+        "terms": (body.terms or "").strip() or None,
+        "payment_terms": (body.payment_terms or "").strip() or None,
+        "intro": (body.intro or "").strip() or None,
+        "branding": brand.model_dump(
+            include={"logo", "color", "email", "phone", "website", "address", "footer"}
+        ),
+    }
+    if title:
+        snapshot["title"] = title
+    return snapshot
+
+
+def preview_pdf(db: AppSession, ctx: TenantContext, budget_id: UUID, body: ProposalIn) -> bytes:
+    """Cómo queda la propuesta, sin guardarla ni congelar el borrador (Nº 0 = vista previa)."""
+    version_id = current_version_id(db, ctx, budget_id)
+    valid_until = today_ar() + timedelta(days=body.valid_days)
+    snapshot = _snapshot(
+        db, ctx, version_id, body, number=0, valid_until=valid_until, allow_draft=True
+    )
+    return html_to_pdf(render_html(PublicSnapshot.model_validate(snapshot)))
+
+
 def create_proposal(
     db: AppSession, ctx: TenantContext, budget_id: UUID, if_match: int | None, body: ProposalIn
 ) -> tuple[ProposalCreated, list[Email]]:
@@ -222,27 +276,9 @@ def create_proposal(
         _activity(db, old, ActivityType.SUPERSEDED)
     db.flush()
 
-    org = db.get(Organization, ctx.organization_id)
-    brand = branding_for(db, ctx.organization_id)
     number = next_number(db, ctx.organization_id, "proposal")
     valid_until = today_ar() + timedelta(days=body.valid_days)
-    snapshot = public_snapshot(
-        db, version.version_id, display_mode=body.display_mode, iva_display=body.iva_display
-    )
-    snapshot |= {
-        "proposal_number": number,
-        "organization": {
-            "name": org.name if org else "",
-            "legal_name": org.legal_name if org else None,
-            "tax_id": org.tax_id if org else None,
-        },
-        "valid_until": valid_until.isoformat(),
-        "terms": (body.terms or "").strip() or None,
-        "payment_terms": (body.payment_terms or "").strip() or None,
-        "branding": brand.model_dump(
-            include={"logo", "color", "email", "phone", "website", "address", "footer"}
-        ),
-    }
+    snapshot = _snapshot(db, ctx, version.version_id, body, number=number, valid_until=valid_until)
     PublicSnapshot.model_validate(snapshot)  # lista blanca: falla si se coló una clave
     token = new_token()
     proposal = Proposal(
@@ -429,8 +465,7 @@ def _pdf(proposal: Proposal) -> tuple[bytes, str]:
     return render_pdf(proposal.content_hash, snapshot), f"propuesta-{proposal.number}.pdf"
 
 
-def proposal_pdf(db: AppSession, ctx: TenantContext, proposal_id: UUID) -> tuple[bytes, str]:
-    """El mismo PDF que baja el cliente, para la productora (no cuenta como descarga)."""
+def _own_proposal(db: AppSession, ctx: TenantContext, proposal_id: UUID) -> Proposal:
     proposal = db.execute(
         select(Proposal).where(
             Proposal.id == proposal_id, Proposal.organization_id == ctx.organization_id
@@ -438,7 +473,19 @@ def proposal_pdf(db: AppSession, ctx: TenantContext, proposal_id: UUID) -> tuple
     ).scalar_one_or_none()
     if proposal is None:
         raise not_found()
-    return _pdf(proposal)
+    return proposal
+
+
+def proposal_pdf(db: AppSession, ctx: TenantContext, proposal_id: UUID) -> tuple[bytes, str]:
+    """El mismo PDF que baja el cliente, para la productora (no cuenta como descarga)."""
+    return _pdf(_own_proposal(db, ctx, proposal_id))
+
+
+def proposal_word(db: AppSession, ctx: TenantContext, proposal_id: UUID) -> tuple[bytes, str]:
+    """La propuesta en Word, para retocarla a mano si hace falta."""
+    proposal = _own_proposal(db, ctx, proposal_id)
+    snapshot = PublicSnapshot.model_validate(proposal.public_snapshot)
+    return proposal_docx(snapshot), f"propuesta-{proposal.number}.docx"
 
 
 # --- Público (sin sesión, solo el token) -----------------------------------------------------

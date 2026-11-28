@@ -44,8 +44,22 @@ test("generar propuesta y verla como el cliente, sin datos internos", async ({ p
   await page.getByRole("button", { name: "Generar propuesta" }).click();
   const dialog = page.getByRole("dialog", { name: "Generar propuesta" });
   await dialog.getByLabel("Qué ve el cliente").selectOption("DETAILED");
+  await dialog.getByLabel("Título (opcional)").fill(`Propuesta especial ${suffix}`);
+  await dialog.getByLabel("Presentación (opcional)").fill("Gracias por pensar en nosotros.");
   await dialog.getByLabel("Forma de pago (opcional)").fill("50 % al confirmar");
   await dialog.getByLabel("Enviar por email a (opcional)").fill("cliente@example.com");
+  // Vista previa: se abre el PDF en otra pestaña con lo que se está escribiendo, sin mandar nada.
+  // (El navegador de prueba no muestra PDFs: se controla que se abra la pestaña y llegue el PDF.)
+  const [previewTab, preview] = await Promise.all([
+    page.context().waitForEvent("page"),
+    page.waitForResponse((r) => r.url().includes("/proposals/preview")),
+    dialog.getByRole("button", { name: "Vista previa" }).click(),
+  ]);
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toBe("application/pdf");
+  await previewTab.close();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Presentación (opcional)")).toHaveValue("Gracias por pensar en nosotros.");
   await dialog.getByRole("button", { name: "Generar" }).click();
   const link = await page.getByLabel("Link de la propuesta").inputValue();
   expect(link).toContain("/p/");
@@ -56,7 +70,8 @@ test("generar propuesta y verla como el cliente, sin datos internos", async ({ p
   // El cliente abre el link sin sesión.
   const client = await browser.newPage();
   await client.goto(link);
-  await expect(client.getByRole("heading", { name: `Lanzamiento ${suffix}` })).toBeVisible();
+  await expect(client.getByRole("heading", { name: `Propuesta especial ${suffix}` })).toBeVisible();
+  await expect(client.getByText("Gracias por pensar en nosotros.")).toBeVisible();
   await expect(client.getByText("Pantalla LED 3×2 m con operador")).toBeVisible();
   const total = client.getByRole("region", { name: "Total" });
   await expect(total).toContainText("Fee de gestión (5 %)");
@@ -79,6 +94,9 @@ test("generar propuesta y verla como el cliente, sin datos internos", async ({ p
   await page.reload();
   await expect(page.getByRole("region", { name: "Propuestas" })).toContainText("Vista");
   await expect(page.getByRole("link", { name: /PDF de la propuesta #\d+/ })).toBeVisible();
+  // La misma propuesta en Word, para retocarla.
+  const [word] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: /Word de la propuesta #\d+/ }).click()]);
+  expect(word.suggestedFilename()).toMatch(/^propuesta-\d+\.docx$/);
   // Excel de la versión (la productora ve costos: es la dueña).
   const [excel] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Excel" }).click()]);
   expect(excel.suggestedFilename()).toMatch(/^presupuesto-\d+-v1\.xlsx$/);

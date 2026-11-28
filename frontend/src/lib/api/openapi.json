@@ -10666,6 +10666,18 @@
             "title": "Email To",
             "type": "array"
           },
+          "intro": {
+            "anyOf": [
+              {
+                "maxLength": 3000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
           "iva_display": {
             "$ref": "#/components/schemas/IvaDisplay",
             "default": "PLUS_IVA"
@@ -10693,6 +10705,18 @@
               }
             ],
             "title": "Terms"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
           },
           "valid_days": {
             "default": 7,
@@ -11426,6 +11450,17 @@
           },
           "event": {
             "$ref": "#/components/schemas/PublicEvent"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
           },
           "iva_display": {
             "$ref": "#/components/schemas/IvaDisplay"
@@ -17240,6 +17275,56 @@
         ]
       }
     },
+    "/api/v1/budgets/{budget_id}/proposals/preview": {
+      "post": {
+        "description": "Vista previa del PDF con los textos que se están editando (no guarda nada).",
+        "operationId": "proposal_preview_api_v1_budgets__budget_id__proposals_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "budget_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Budget Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "PDF de la propuesta"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Proposal Preview",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
     "/api/v1/budgets/{budget_id}/versions": {
       "post": {
         "description": "Nueva versión: un borrador que clona la última (sin actualizar costos ni reglas).",
@@ -22646,6 +22731,46 @@
           }
         },
         "summary": "Approve",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{proposal_id}/docx": {
+      "get": {
+        "description": "La propuesta en Word (.docx) para editarla.",
+        "operationId": "proposal_word_api_v1_proposals__proposal_id__docx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Proposal Word",
         "tags": [
           "proposals"
         ]

@@ -17,6 +17,10 @@ class ProposalIn(BaseModel):
     valid_days: int = Field(default=7, ge=1, le=120)
     terms: str | None = Field(default=None, max_length=5000)
     payment_terms: str | None = Field(default=None, max_length=2000)
+    # Editables antes de mandar: el título que ve el cliente (por defecto, el del presupuesto) y
+    # un texto de presentación.
+    title: str | None = Field(default=None, max_length=200)
+    intro: str | None = Field(default=None, max_length=3000)
     # P-04: mandar el link por email al generarla (después ya no se puede: solo queda el hash).
     email_to: list[EmailStr] = Field(default_factory=list, max_length=5)
     email_message: str | None = Field(default=None, max_length=2000)

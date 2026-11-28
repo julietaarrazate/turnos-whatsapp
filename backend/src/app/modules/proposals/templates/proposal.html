@@ -7,10 +7,12 @@
 {% endblock %}
 {% block content %}
 <div class="title">
-  <p class="kind">Propuesta Nº {{ p.proposal_number }}</p>
+  <p class="kind">{% if p.proposal_number %}Propuesta Nº {{ p.proposal_number }}{% else %}Vista previa · todavía no se mandó{% endif %}</p>
   <h1>{{ p.title }}</h1>
   {% if p.client.name %}<p>Para <strong>{{ p.client.name }}</strong></p>{% endif %}
 </div>
+
+{% if p.intro %}<p class="pre" style="margin: 0 0 6mm">{{ p.intro }}</p>{% endif %}
 
 <div class="meta">
   {% if p.event.name %}<div><span>Evento</span><b>{{ p.event.name }}</b></div>{% endif %}

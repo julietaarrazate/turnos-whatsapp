@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, ExternalLink, FileDown, Send } from "lucide-react";
+import { BadgeCheck, ExternalLink, Eye, FileDown, FileText, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -104,6 +104,30 @@ function SendDialog({
   useEffect(() => dialog.current?.showModal(), []);
   const draft = budget.version.status === "DRAFT";
   const brand = useBranding();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [previewing, setPreviewing] = useState(false);
+  const preview = async () => {
+    if (!formRef.current) return;
+    // La pestaña se abre ya (con el clic) para que el teléfono no la bloquee.
+    const tab = window.open("", "_blank");
+    setPreviewing(true);
+    setError(null);
+    const { data, error: failed } = await api.POST("/api/v1/budgets/{budget_id}/proposals/preview", {
+      params: { path: { budget_id: budget.id } },
+      body: proposalBody(formRef.current),
+      parseAs: "blob",
+    });
+    setPreviewing(false);
+    if (!data || failed) {
+      tab?.close();
+      setError(failed ? errorMessage(failed) : "No se pudo armar la vista previa.");
+      return;
+    }
+    const url = URL.createObjectURL(data);
+    if (tab) tab.location.href = url;
+    else window.location.assign(url);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
   return (
     <dialog
       ref={dialog}
@@ -112,23 +136,11 @@ function SendDialog({
       className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 shadow-2xl backdrop:bg-black/40"
     >
       <form
+        ref={formRef}
         className="flex flex-col gap-4 p-5"
         onSubmit={(e) => {
           e.preventDefault();
-          const form = new FormData(e.currentTarget);
-          const body: Schemas["ProposalIn"] = {
-            display_mode: String(
-              form.get("display_mode"),
-            ) as Schemas["ProposalIn"]["display_mode"],
-            iva_display: String(
-              form.get("iva_display"),
-            ) as Schemas["ProposalIn"]["iva_display"],
-            valid_days: Number(form.get("valid_days") || 7),
-            payment_terms: textValue(form, "payment_terms"),
-            terms: textValue(form, "terms"),
-            email_to: emailList(String(form.get("email_to") ?? "")),
-            email_message: textValue(form, "email_message"),
-          };
+          const body = proposalBody(e.currentTarget);
           setSending(true);
           setError(null);
           let sent: Sent | null = null;
@@ -202,6 +214,19 @@ function SendDialog({
         ) : (
           <div className="flex flex-col gap-4">
             <TextField
+              label="Título (opcional)"
+              name="title"
+              maxLength={200}
+              placeholder={`Ej.: ${budget.event.name}`}
+            />
+            <TextAreaField
+              label="Presentación (opcional)"
+              name="intro"
+              rows={3}
+              maxLength={3000}
+              placeholder="Unas líneas para el cliente antes del detalle."
+            />
+            <TextField
               label="Vigencia (días)"
               name="valid_days"
               type="number"
@@ -250,6 +275,9 @@ function SendDialog({
           >
             Cancelar
           </Button>
+          <Button type="button" variant="secondary" loading={previewing} disabled={brand.isPending} onClick={() => void preview()}>
+            <Eye className="size-4" aria-hidden /> Vista previa
+          </Button>
           <Button type="submit" loading={sending}>
             Generar
           </Button>
@@ -257,6 +285,22 @@ function SendDialog({
       </form>
     </dialog>
   );
+}
+
+/** Lo que se completó en el formulario, tal cual lo recibe el servidor (vista previa o envío). */
+function proposalBody(element: HTMLFormElement): Schemas["ProposalIn"] {
+  const form = new FormData(element);
+  return {
+    display_mode: String(form.get("display_mode")) as Schemas["ProposalIn"]["display_mode"],
+    iva_display: String(form.get("iva_display")) as Schemas["ProposalIn"]["iva_display"],
+    valid_days: Number(form.get("valid_days") || 7),
+    title: textValue(form, "title"),
+    intro: textValue(form, "intro"),
+    payment_terms: textValue(form, "payment_terms"),
+    terms: textValue(form, "terms"),
+    email_to: emailList(String(form.get("email_to") ?? "")),
+    email_message: textValue(form, "email_message"),
+  };
 }
 
 function ApproveDialog({
@@ -519,6 +563,14 @@ export function ProposalsPanel({
                     className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm text-accent hover:bg-subtle"
                   >
                     <FileDown className="size-4" aria-hidden /> PDF
+                  </a>
+                  <a
+                    href={`/api/v1/proposals/${p.id}/docx`}
+                    aria-label={`Word de la propuesta #${p.number}`}
+                    title="Para retocarla en Word"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm text-accent hover:bg-subtle"
+                  >
+                    <FileText className="size-4" aria-hidden /> Word
                   </a>
                   {can("proposal.decide") && APPROVABLE.includes(p.status) ? (
                     <Button

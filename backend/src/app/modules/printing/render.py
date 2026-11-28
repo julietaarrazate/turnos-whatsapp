@@ -125,3 +125,21 @@ def document(
     return html_to_pdf(
         render(template, branding=branding, organization=organization, folder=folder, **context)
     )
+
+
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def docx_response(data: bytes, filename: str) -> Response:
+    """El Word para descargar y editar."""
+    ascii_name = filename.encode("ascii", "ignore").decode() or "documento.docx"
+    disposition = f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"
+    return Response(
+        content=data,
+        media_type=DOCX,
+        headers={
+            "Content-Disposition": disposition,
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )

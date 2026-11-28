@@ -884,6 +884,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/budgets/{budget_id}/proposals/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Proposal Preview
+         * @description Vista previa del PDF con los textos que se están editando (no guarda nada).
+         */
+        post: operations["proposal_preview_api_v1_budgets__budget_id__proposals_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/budgets/{budget_id}/versions": {
         parameters: {
             query?: never;
@@ -2595,6 +2615,26 @@ export interface paths {
          * @description Aprobación manual con OC (MANAGER+): la versión pasa a ser la baseline del evento.
          */
         post: operations["approve_api_v1_proposals__proposal_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/docx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Proposal Word
+         * @description La propuesta en Word (.docx) para editarla.
+         */
+        get: operations["proposal_word_api_v1_proposals__proposal_id__docx_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6436,12 +6476,16 @@ export interface components {
             email_message?: string | null;
             /** Email To */
             email_to?: string[];
+            /** Intro */
+            intro?: string | null;
             /** @default PLUS_IVA */
             iva_display?: components["schemas"]["IvaDisplay"];
             /** Payment Terms */
             payment_terms?: string | null;
             /** Terms */
             terms?: string | null;
+            /** Title */
+            title?: string | null;
             /**
              * Valid Days
              * @default 7
@@ -6648,6 +6692,8 @@ export interface components {
             currency: string;
             display_mode: components["schemas"]["DisplayMode"];
             event: components["schemas"]["PublicEvent"];
+            /** Intro */
+            intro?: string | null;
             iva_display: components["schemas"]["IvaDisplay"];
             organization: components["schemas"]["PublicOrganization"];
             /** Payment Terms */
@@ -9370,6 +9416,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proposal_preview_api_v1_budgets__budget_id__proposals_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                budget_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalIn"];
+            };
+        };
+        responses: {
+            /** @description PDF de la propuesta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */
@@ -13103,6 +13184,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proposal_word_api_v1_proposals__proposal_id__docx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
             };
             /** @description Validation Error */

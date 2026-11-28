@@ -217,10 +217,12 @@ def public_snapshot(
     *,
     display_mode: DisplayMode,
     iva_display: IvaDisplay,
+    allow_draft: bool = False,
 ) -> dict[str, Any]:
-    """Importes, textos y totales que ve el cliente. Todo lo que no está acá, no viaja."""
+    """Importes, textos y totales que ve el cliente. Todo lo que no está acá, no viaja.
+    ``allow_draft`` solo para la vista previa (nunca se guarda ni se manda)."""
     version = db.get(BudgetVersion, version_id)
-    if version is None or version.status != VersionStatus.FROZEN:  # pragma: no cover - I5
+    if version is None or (version.status != VersionStatus.FROZEN and not allow_draft):
         raise not_found()
     budget = db.get(Budget, version.budget_id)
     if budget is None:  # pragma: no cover - FK
@@ -363,3 +365,19 @@ def stale_cost_count(db: AppSession, ctx: TenantContext, *, own_only: bool) -> i
     if own_only:
         query = query.where(Budget.created_by == ctx.user_id)
     return db.execute(query).scalar_one()
+
+
+def current_version_id(db: AppSession, ctx: TenantContext, budget_id: UUID) -> UUID:
+    """La versión que se mandaría ahora: el borrador si hay, si no la última guardada."""
+    versions = list(
+        db.scalars(
+            select(BudgetVersion)
+            .join(Budget, Budget.id == BudgetVersion.budget_id)
+            .where(Budget.id == budget_id, Budget.organization_id == ctx.organization_id)
+            .order_by(BudgetVersion.version_no)
+        )
+    )
+    if not versions:
+        raise not_found()
+    draft = [v for v in versions if v.status == VersionStatus.DRAFT]
+    return (draft[-1] if draft else versions[-1]).id
