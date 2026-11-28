@@ -4,7 +4,7 @@
 //   un ID son la misma plantilla para todos (ver next.config): se guardan una sola vez.
 // - Datos de la API: NUNCA acá. La app guarda aparte una lista corta sin plata (lib/offline).
 const CACHE = "shell-v3";
-const PAGES = "pages-v1";
+const PAGES = "pages-v2";
 const OFFLINE_URL = "/offline";
 const KEEP = [CACHE, PAGES];
 
@@ -60,6 +60,29 @@ async function page(request) {
   }
 }
 
+/**
+ * Lo que pide la app al pasar de una pantalla a otra sin recargar (cabecera RSC de Next): mismo
+ * criterio que las pantallas, guardado por plantilla y por tipo (completo o adelanto).
+ */
+async function screenData(request) {
+  const url = new URL(request.url);
+  const prefetch = request.headers.get("Next-Router-Prefetch") ? "1" : "0";
+  const key = new URL(`${templatePath(url.pathname)}?__rsc=${prefetch}`, url.origin).href;
+  try {
+    const response = await fetch(request);
+    if (response.ok && !ON_REQUEST.test(url.pathname)) {
+      const copy = response.clone();
+      caches.open(PAGES).then((cache) => cache.put(key, copy));
+    }
+    return response;
+  } catch {
+    const cached =
+      (await caches.match(key, { cacheName: PAGES })) ||
+      (await caches.match(new URL(`${templatePath(url.pathname)}?__rsc=${prefetch === "1" ? "0" : "1"}`, url.origin).href, { cacheName: PAGES }));
+    return cached || Response.error();
+  }
+}
+
 async function asset(request) {
   const cached = await caches.match(request, { cacheName: CACHE });
   if (cached) return cached;
@@ -78,6 +101,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   if (request.mode === "navigate") {
     event.respondWith(page(request));
+  } else if (request.headers.get("RSC") === "1") {
+    event.respondWith(screenData(request));
   } else if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(asset(request));
   }

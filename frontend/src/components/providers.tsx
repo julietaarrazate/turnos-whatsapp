@@ -1,6 +1,6 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { ThemeSync } from "@/features/theme/theme";
@@ -23,6 +23,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   // Lo último que se vio queda en el celu (sin plata) para abrir la app sin señal.
   useEffect(() => {
+    // React Query arranca suponiendo que hay señal: si se abre sin conexión, que lo sepa ya.
+    onlineManager.setOnline(navigator.onLine);
     let stop = () => {};
     void restore(client).finally(() => {
       stop = persistOn(client);
