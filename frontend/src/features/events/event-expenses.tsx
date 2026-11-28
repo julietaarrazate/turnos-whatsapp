@@ -323,6 +323,8 @@ export function EventExpenses({ id }: { id: string }) {
   const [adding, setAdding] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [grouping, setGrouping] = useState<Grouping>("line");
+  // Las categorías se piden ya (y quedan guardadas en el celu): sin señal se anota por categoría.
+  useCategories();
   const expenses = useQuery({
     queryKey: expensesKey(id),
     queryFn: async () => unwrap(await api.GET("/api/v1/events/{event_id}/expenses", { params: { path: { event_id: id } } })),
