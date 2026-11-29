@@ -369,7 +369,7 @@ Cada versión congelada guarda `pricing_engine_version` y **todos** los inputs y
 
 ### 8.5 Rate limiting
 
-En el MVP se usa `slowapi` en memoria (una sola instancia): login (por IP y por email), reset, invitaciones, endpoints públicos e import. **Al escalar a más de una instancia hace falta un store compartido** (Redis o Postgres). Está anotado como disparador para introducir Redis (D-15).
+Login (por IP y por email), reset, invitaciones, endpoints públicos e import tienen límite de intentos. Cada intento es una fila en Postgres (`rate_limit_hits`, `app/core/rate_limit.py`), contada por ventana con un candado por clave: el límite es **compartido entre instancias** sin Redis (D-15).
 
 ### 8.6 Archivos
 
@@ -397,7 +397,7 @@ Es append-only y se escribe **en la misma transacción** que el cambio. Registra
 
 | Necesidad | MVP | Cuándo cambiar |
 |---|---|---|
-| Emails (propuesta enviada, vista, aceptada; invitaciones) | Tabla **outbox** (`outbound_messages`) escrita en la transacción. Se envía después del commit (BackgroundTask) y un **Render Cron** cada 5 min reintenta los pendientes o fallidos. | Si el volumen o la latencia lo piden: cola en Postgres (`procrastinate`) |
+| Emails (propuesta enviada, vista, aceptada; invitaciones) y avisos al teléfono (menciones, pendientes asignados) | **Cola en Postgres** (`jobs`, `app/core/jobs.py`) escrita en la misma transacción. Se procesa después del commit, al arrancar, cada minuto y en el llamado diario; reintentos 1, 2, 4… min (hasta 8) con `SKIP LOCKED`, así varias instancias no se pisan. `outbound_messages` registra cada envío. | Si el volumen lo pide: un worker aparte leyendo la misma tabla |
 | PDF de propuesta | **Sincrónico** en la primera descarga (WeasyPrint, ~1 s), cacheado en S3 con clave `content_hash`. Como el snapshot es inmutable, el PDF también. | Si tarda > 3 s o consume mucha memoria: worker aparte |
 | Alertas de seguimiento y vencimientos | Render Cron diario | — |
 | Rate limiting compartido / cache | No hace falta (una instancia) | Más de una instancia de API → Redis |

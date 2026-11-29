@@ -18,6 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.db import AppSession, DbContext, session_scope
+from app.core.jobs import register
 from app.core.permissions import ROLE_PERMISSIONS, Permission
 from app.modules.catalog import today_ar
 from app.modules.identity import Membership, MembershipStatus, Organization, User
@@ -156,6 +157,10 @@ def run_daily(now: datetime | None = None) -> int:
     return sent
 
 
+def _assigned_job(payload: dict[str, str]) -> None:
+    notify_assigned(UUID(payload["organization_id"]), UUID(payload["todo_id"]))
+
+
 def notify_assigned(organization_id: UUID, todo_id: UUID) -> None:
     """Aviso a quien le pasaron un pendiente (en segundo plano, después de guardar)."""
     try:
@@ -175,3 +180,6 @@ def notify_assigned(organization_id: UUID, todo_id: UUID) -> None:
             send_to(db, {assignee}, message)
     except Exception:  # un aviso que falla no rompe nada
         log.exception("todo assignment push failed")
+
+
+register("todo.assigned", _assigned_job)

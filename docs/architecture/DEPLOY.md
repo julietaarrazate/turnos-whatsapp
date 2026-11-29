@@ -160,5 +160,6 @@ Backup a mano, en tu computadora (sin bucket): `BACKUP_DATABASE_URL=... BACKUP_P
 
 ## Limitaciones conocidas
 
-- **Rate limiting en memoria:** vale mientras haya **una** instancia de la API. Con más instancias hace falta un store compartido (D-15).
+- **Rate limiting en Postgres** (`rate_limit_hits`): compartido entre instancias, así que se puede correr más de una sin cambiar nada (D-15).
+- **Health check:** en Render, *Settings → Health Check Path* = `/healthz` (no toca la base, para que Neon pueda dormir).
 - **IP del cliente:** se toma de `X-Forwarded-For` (Vercel la fija). Si alguien llama directo a la URL de Render, puede falsear la IP y saltear el límite *por IP*. El límite por email sigue vigente. Mitigación futura: aceptar solo tráfico que venga de Vercel.

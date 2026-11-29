@@ -1,11 +1,13 @@
 """Aviso al teléfono cuando alguien te menciona en el chat (en segundo plano)."""
 
 import logging
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 
 from app.core.db import DbContext, session_scope
+from app.core.jobs import register
 from app.modules.chat.models import ChatMessage
 from app.modules.chat.service import preview
 from app.modules.events import Event
@@ -56,3 +58,14 @@ def mentions(organization_id: UUID, message_id: UUID, user_ids: set[UUID]) -> No
             )
     except Exception:  # un aviso que falla no rompe nada
         log.exception("chat mention push failed")
+
+
+def _mention_job(payload: dict[str, Any]) -> None:
+    mentions(
+        UUID(payload["organization_id"]),
+        UUID(payload["message_id"]),
+        {UUID(u) for u in payload["user_ids"]},
+    )
+
+
+register("chat.mention", _mention_job)

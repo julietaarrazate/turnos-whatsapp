@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.core import jobs
 from app.core.config import get_settings
 from app.core.csrf import CSRFMiddleware
 from app.core.db import get_engine
@@ -36,6 +37,7 @@ def create_app() -> FastAPI:
     init_sentry()
     app = FastAPI(title=settings.app_name, version="0.1.0", openapi_url="/api/v1/openapi.json")
     install_error_handlers(app)
+    jobs.install()
     app.add_middleware(CSRFMiddleware)
     # El último agregado es el más externo: el request id existe para todo lo demás.
     app.add_middleware(RequestContextMiddleware)

@@ -116,6 +116,7 @@ Pendiente (Q1). Mientras tanto, los documentos usan "la plataforma". El código 
 ## D-15 · Sin Redis ni colas en el MVP — 🟡
 
 - Emails con **outbox** en Postgres + BackgroundTask + Render Cron para reintentos. PDF sincrónico cacheado. Rate limit en memoria (una instancia).
+- **Actualización (nov 2026):** mails y avisos van a una **cola en Postgres** (`jobs`, `app/core/jobs.py`) escrita en la misma transacción, con reintentos (1, 2, 4… min, hasta 8) y `SKIP LOCKED`; el rate limit vive en Postgres (`rate_limit_hits`). Así la API ya puede correr en más de una instancia sin Redis.
 - **Disparadores para agregar Redis o un worker:** más de una instancia de API, PDF de más de 3 s o volumen de jobs que el cron no cubra.
 
 ## D-16 · Generación de PDF — 🟡

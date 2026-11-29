@@ -1,9 +1,10 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.core.db import DbSession
+from app.core.jobs import drain, enqueue
 from app.core.permissions import Permission
 from app.core.rate_limit import enforce
 from app.modules.auth import Public, TenantContext, require
@@ -21,27 +22,27 @@ def list_todos(ctx: OwnWork, db: DbSession) -> list[TodoItem]:
     return service.list_todos(db, ctx)
 
 
-def _tell_assignee(tasks: BackgroundTasks, ctx: TenantContext, todo: TodoItem) -> None:
+def _tell_assignee(db: DbSession, ctx: TenantContext, todo: TodoItem) -> None:
+    """Aviso a quien se lo pasaron (cola en la base: sale después de guardar)."""
     if todo.assignee_user_id != ctx.user_id and todo.done_at is None:
-        tasks.add_task(reminders.notify_assigned, ctx.organization_id, todo.id)
+        payload = {"organization_id": str(ctx.organization_id), "todo_id": str(todo.id)}
+        enqueue(db, "todo.assigned", payload)
 
 
 @router.post("/todos", status_code=status.HTTP_201_CREATED)
-def create_todo(body: TodoIn, ctx: OwnWork, db: DbSession, background: BackgroundTasks) -> TodoItem:
+def create_todo(body: TodoIn, ctx: OwnWork, db: DbSession) -> TodoItem:
     """Anotar un pendiente. Si es para otra persona, le llega un aviso al teléfono."""
     todo = service.create_todo(db, ctx, body)
-    _tell_assignee(background, ctx, todo)
+    _tell_assignee(db, ctx, todo)
     return todo
 
 
 @router.patch("/todos/{todo_id}")
-def update_todo(
-    todo_id: UUID, body: TodoUpdate, ctx: OwnWork, db: DbSession, background: BackgroundTasks
-) -> TodoItem:
+def update_todo(todo_id: UUID, body: TodoUpdate, ctx: OwnWork, db: DbSession) -> TodoItem:
     """Cambiar texto, prioridad, fecha o responsable, o tildarlo (done)."""
     todo = service.update_todo(db, ctx, todo_id, body)
     if "assignee_user_id" in body.model_fields_set:
-        _tell_assignee(background, ctx, todo)
+        _tell_assignee(db, ctx, todo)
     return todo
 
 
@@ -61,4 +62,5 @@ def run_reminders() -> Response:
     devuelve nada y cada persona recibe a lo sumo uno por día."""
     enforce("reminders:run", limit=12, window_seconds=3600)
     reminders.run_daily()
+    drain()  # de paso, lo que haya quedado en la cola (servidor dormido o reiniciado)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

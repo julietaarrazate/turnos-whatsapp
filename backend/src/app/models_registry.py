@@ -2,6 +2,8 @@
 
 from app.core import counters as _counters  # noqa: F401
 from app.core import idempotency as _idempotency  # noqa: F401
+from app.core import jobs as _jobs  # noqa: F401
+from app.core import rate_limit as _rate_limit  # noqa: F401
 from app.core.db import Base
 from app.modules.audit import models as _audit  # noqa: F401
 from app.modules.auth import models as _auth  # noqa: F401

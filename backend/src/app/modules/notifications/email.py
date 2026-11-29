@@ -1,14 +1,15 @@
 """Envío de emails: backend de consola (local/tests) o Resend."""
 
-from dataclasses import dataclass
-from typing import Protocol
+from dataclasses import asdict, dataclass
+from typing import Any, Protocol
 
 import httpx
 import structlog
 
 from app.core.config import get_settings
-from app.core.db import session_scope
+from app.core.db import AppSession, session_scope
 from app.core.errors import ensure
+from app.core.jobs import enqueue, register
 from app.modules.notifications.models import OutboundMessage
 
 log = structlog.get_logger()
@@ -70,6 +71,39 @@ console_backend = ConsoleBackend()
 
 def _backend() -> EmailBackend:
     return ResendBackend() if get_settings().email_backend == "resend" else console_backend
+
+
+def _record(email: Email, status: str, provider_id: str | None, error: str | None) -> None:
+    with session_scope() as session:
+        session.add(
+            OutboundMessage(
+                to_email=email.to,
+                template=email.template,
+                subject=email.subject,
+                status=status,
+                provider_message_id=provider_id,
+                error=error,
+            )
+        )
+
+
+def queue_email(db: AppSession, email: Email) -> None:
+    """Anota el mail en la cola, en la misma transacción del cambio: sale después del commit
+    y, si el servicio de mails falla, se reintenta solo (app.core.jobs)."""
+    enqueue(db, "email", asdict(email))
+
+
+def _email_job(payload: dict[str, Any]) -> None:
+    email = Email(**payload)
+    try:
+        provider_id = _backend().send(email)
+    except Exception as exc:
+        _record(email, "FAILED", None, repr(exc)[:2000])
+        raise  # la cola lo reintenta más tarde
+    _record(email, "SENT", provider_id, None)
+
+
+register("email", _email_job)
 
 
 def send_email(email: Email) -> None:

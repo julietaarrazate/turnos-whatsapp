@@ -1,14 +1,14 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, Path, Query, Response, status
+from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 
 from app.core.db import DbSession
 from app.core.permissions import Permission
 from app.core.rate_limit import enforce
 from app.modules.auth import Client, Public, TenantContext, require
 from app.modules.budgets import parse_if_match
-from app.modules.notifications import Email, send_email
+from app.modules.notifications import Email, queue_email
 from app.modules.printing import DOCX, docx_response, pdf_response
 from app.modules.proposals import documents, service
 from app.modules.proposals.pipeline import Pipeline, PipelineStatus, pipeline
@@ -32,7 +32,6 @@ def create_proposal(
     body: ProposalIn,
     ctx: Send,
     db: DbSession,
-    background: BackgroundTasks,
     *,
     if_match: OptionalIfMatch = None,
 ) -> ProposalCreated:
@@ -40,7 +39,7 @@ def create_proposal(
     propuesta activa anterior y devuelve el link público (una sola vez)."""
     lock = parse_if_match(if_match) if if_match is not None else None
     created, emails = service.create_proposal(db, ctx, budget_id, lock, body)
-    _notify(background, emails)
+    _notify(db, emails)
     return created
 
 
@@ -83,19 +82,18 @@ def _pdf_response(pdf: bytes, filename: str) -> Response:
     )
 
 
-def _notify(background: BackgroundTasks, emails: list[Email]) -> None:
-    """Los avisos salen después del commit: si la transacción falla, no se manda nada."""
+def _notify(db: DbSession, emails: list[Email]) -> None:
+    """Los avisos salen después del commit (cola en la base): si la transacción falla, no se
+    manda nada, y si el servicio de mails falla, se reintenta."""
     for email in emails:
-        background.add_task(send_email, email)
+        queue_email(db, email)
 
 
 @router.post("/proposals/{proposal_id}/approve")
-def approve(
-    proposal_id: UUID, body: ApproveIn, ctx: Decide, db: DbSession, background: BackgroundTasks
-) -> ProposalOut:
+def approve(proposal_id: UUID, body: ApproveIn, ctx: Decide, db: DbSession) -> ProposalOut:
     """Aprobación manual con OC (MANAGER+): la versión pasa a ser la baseline del evento."""
     result, emails = service.approve(db, ctx, proposal_id, body)
-    _notify(background, emails)
+    _notify(db, emails)
     return result
 
 
@@ -147,33 +145,27 @@ def public_pdf(token: Token, db: DbSession, client: Client) -> Response:
 
 
 @public_router.get("/proposals/{token}", dependencies=[Public])
-def public_view(
-    token: Token, db: DbSession, client: Client, background: BackgroundTasks
-) -> PublicProposal:
+def public_view(token: Token, db: DbSession, client: Client) -> PublicProposal:
     """Lo que ve el cliente: solo la lista blanca del snapshot (§8.4). Registra la vista."""
     enforce(f"proposal:ip:{client.ip}", limit=120, window_seconds=600)
     result, emails = service.public_view(db, token, client)
-    _notify(background, emails)
+    _notify(db, emails)
     return result
 
 
 @public_router.post("/proposals/{token}/accept", dependencies=[Public])
-def public_accept(
-    token: Token, body: AcceptIn, db: DbSession, client: Client, background: BackgroundTasks
-) -> PublicProposal:
+def public_accept(token: Token, body: AcceptIn, db: DbSession, client: Client) -> PublicProposal:
     """Aceptar online con nombre y email; queda la evidencia (IP, navegador, hash)."""
     enforce(f"proposal-decision:ip:{client.ip}", limit=20, window_seconds=600)
     result, emails = service.public_accept(db, token, body, client)
-    _notify(background, emails)
+    _notify(db, emails)
     return result
 
 
 @public_router.post("/proposals/{token}/reject", dependencies=[Public])
-def public_reject(
-    token: Token, body: RejectIn, db: DbSession, client: Client, background: BackgroundTasks
-) -> PublicProposal:
+def public_reject(token: Token, body: RejectIn, db: DbSession, client: Client) -> PublicProposal:
     """Rechazar con motivo."""
     enforce(f"proposal-decision:ip:{client.ip}", limit=20, window_seconds=600)
     result, emails = service.public_reject(db, token, body, client)
-    _notify(background, emails)
+    _notify(db, emails)
     return result
