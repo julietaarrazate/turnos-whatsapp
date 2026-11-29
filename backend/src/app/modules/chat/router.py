@@ -7,7 +7,7 @@ from app.core.db import DbSession
 from app.core.jobs import enqueue
 from app.core.permissions import Permission
 from app.modules.auth import TenantContext, require
-from app.modules.chat import service  # notify registra su tarea en la cola
+from app.modules.chat import service
 from app.modules.chat.schemas import ChannelsOut, MessageIn, MessageOut, MessagePage, Person, ReadIn
 
 router = APIRouter(prefix="/api/v1/chat", tags=["chat"])

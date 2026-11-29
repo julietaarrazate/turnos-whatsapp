@@ -106,3 +106,10 @@ def test_the_attempt_limit_is_shared_by_every_server() -> None:
     assert server_b.hit("login:ip:5.6.7.8", 3, 60) is True  # otra clave, otra cuenta
     with session_scope() as db:
         assert db.execute(select(func.count()).select_from(RateLimitHit)).scalar_one() == 4
+
+
+def test_every_kind_of_job_has_who_handles_it() -> None:
+    """Al armar la app quedan registrados todos los manejadores (si falta uno, la tarea se
+    reintentaría hasta fallar y el mail o aviso no saldría nunca)."""
+    make_client()
+    assert {"email", "chat.mention", "todo.assigned"} <= set(jobs._handlers)

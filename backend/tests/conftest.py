@@ -26,7 +26,6 @@ from sqlalchemy import Engine, create_engine, text
 
 from app.core import jobs
 from app.core.config import Settings, get_settings
-from app.core.rate_limit import limiter
 from app.main import create_app
 from app.models_registry import metadata
 from app.modules.notifications import console_backend
@@ -82,7 +81,7 @@ def _clean_tables(migrator_engine: Engine) -> Iterator[None]:
 
 @pytest.fixture(autouse=True)
 def _reset_in_memory_state() -> None:
-    limiter.reset()
+    # Los intentos (rate limit) y la cola viven en la base: los vacía _clean_tables.
     console_backend.sent.clear()
 
 
