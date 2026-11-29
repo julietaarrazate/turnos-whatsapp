@@ -24,6 +24,7 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 
+from app.core import jobs
 from app.core.config import Settings, get_settings
 from app.core.rate_limit import limiter
 from app.main import create_app
@@ -31,6 +32,8 @@ from app.models_registry import metadata
 from app.modules.notifications import console_backend
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+jobs.INLINE = True  # mails y avisos se procesan en el momento, dentro de la prueba
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:

@@ -1,13 +1,13 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.config import get_settings
 from app.core.db import DbSession
 from app.core.permissions import Permission
 from app.modules.auth import TenantContext, require
-from app.modules.notifications import send_email
+from app.modules.notifications import queue_email
 from app.modules.organizations import service
 from app.modules.organizations.schemas import (
     AuditLogOut,
@@ -89,10 +89,9 @@ def create_invitation(
     body: InvitationCreate,
     ctx: MembersManage,
     db: DbSession,
-    background: BackgroundTasks,
 ) -> InvitationCreated:
     invitation, message, path = service.invite(db, ctx, body.email, body.role)
-    background.add_task(send_email, message)
+    queue_email(db, message)
     return InvitationCreated(
         id=invitation.id,
         email=invitation.email,

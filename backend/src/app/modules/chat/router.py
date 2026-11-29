@@ -1,12 +1,13 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.db import DbSession
+from app.core.jobs import enqueue
 from app.core.permissions import Permission
 from app.modules.auth import TenantContext, require
-from app.modules.chat import notify, service
+from app.modules.chat import service  # notify registra su tarea en la cola
 from app.modules.chat.schemas import ChannelsOut, MessageIn, MessageOut, MessagePage, Person, ReadIn
 
 router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
@@ -33,13 +34,19 @@ def list_messages(
 
 
 @router.post("/messages", status_code=status.HTTP_201_CREATED)
-def post_message(
-    body: MessageIn, ctx: Member, db: DbSession, background: BackgroundTasks
-) -> MessageOut:
+def post_message(body: MessageIn, ctx: Member, db: DbSession) -> MessageOut:
     """Mandar un mensaje. A quienes se menciona con @ les llega un aviso al teléfono."""
     message, mentioned = service.post_message(db, ctx, body)
     if mentioned:
-        background.add_task(notify.mentions, ctx.organization_id, message.id, mentioned)
+        enqueue(
+            db,
+            "chat.mention",
+            {
+                "organization_id": str(ctx.organization_id),
+                "message_id": str(message.id),
+                "user_ids": [str(u) for u in mentioned],
+            },
+        )
     return message
 
 

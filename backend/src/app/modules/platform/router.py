@@ -1,12 +1,12 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Response, status
+from fastapi import APIRouter, Response, status
 
 from app.core.db import DbSession
 from app.core.errors import AppError
 from app.core.rate_limit import enforce
 from app.modules.auth import Client, MeResponse, PlatformAdmin, Public, start_session
-from app.modules.notifications import send_email
+from app.modules.notifications import queue_email
 from app.modules.platform import service, signup
 from app.modules.platform.schemas import PlatformOverview, SignupIn
 
@@ -20,7 +20,6 @@ def create_account(
     response: Response,
     db: DbSession,
     client: Client,
-    background: BackgroundTasks,
 ) -> MeResponse:
     """Crear cuenta: persona + productora, que queda esperando aprobación."""
     enforce(f"signup:ip:{client.ip}", limit=5, window_seconds=3600)
@@ -28,7 +27,7 @@ def create_account(
         raise AppError(422, "validation_error", "Datos inválidos")
     user, emails = signup.signup(db, body)
     for email in emails:
-        background.add_task(send_email, email)
+        queue_email(db, email)
     return start_session(db, response, user, client)
 
 
@@ -63,8 +62,6 @@ def close_session(session_id: UUID, ctx: PlatformAdmin, db: DbSession) -> None:
 
 
 @router.post("/organizations/{organization_id}/approve", status_code=status.HTTP_204_NO_CONTENT)
-def approve_organization(
-    organization_id: UUID, ctx: PlatformAdmin, db: DbSession, background: BackgroundTasks
-) -> None:
+def approve_organization(organization_id: UUID, ctx: PlatformAdmin, db: DbSession) -> None:
     for email in service.approve_organization(db, ctx, organization_id):
-        background.add_task(send_email, email)
+        queue_email(db, email)

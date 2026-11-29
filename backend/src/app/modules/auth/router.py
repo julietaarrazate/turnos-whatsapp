@@ -2,7 +2,7 @@ import contextlib
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Request, Response, status
+from fastapi import APIRouter, Request, Response, status
 
 from app.core.config import get_settings, is_platform_admin
 from app.core.db import AppSession, DbSession
@@ -37,7 +37,7 @@ from app.modules.auth.schemas import (
     UserOut,
 )
 from app.modules.identity import User
-from app.modules.notifications import send_email
+from app.modules.notifications import queue_email
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -163,14 +163,12 @@ def switch_organization(
 
 
 @router.post("/password-reset", status_code=status.HTTP_202_ACCEPTED, dependencies=[Public])
-def password_reset_request(
-    body: PasswordResetRequest, db: DbSession, client: Client, background: BackgroundTasks
-) -> None:
+def password_reset_request(body: PasswordResetRequest, db: DbSession, client: Client) -> None:
     enforce(f"reset:ip:{client.ip}", limit=10, window_seconds=900)
     enforce(f"reset:email:{body.email.lower()}", limit=3, window_seconds=900)
     message = service.request_password_reset(db, body.email)
     if message is not None:
-        background.add_task(send_email, message)
+        queue_email(db, message)
 
 
 @router.post(
