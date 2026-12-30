@@ -38,10 +38,10 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       <div>
-        <h1 className="text-xl font-semibold">Ingresar</h1>
-        <p className="mt-1 text-sm text-ink-muted">Usá tu email y contraseña.</p>
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">Hola de nuevo</h1>
+        <p className="mt-1 text-ink-muted">Entrá con tu email y contraseña.</p>
       </div>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <TextField label="Email" name="email" type="email" autoComplete="email" inputMode="email" required />
@@ -49,12 +49,12 @@ export function LoginForm() {
       <Button type="submit" size="lg" loading={pending}>
         Ingresar
       </Button>
-      <Link href="/reset-password" className="text-center text-sm text-accent hover:underline">
+      <Link href="/reset-password" className="-mt-1 text-center text-sm font-medium text-ink-muted hover:text-ink">
         Olvidé mi contraseña
       </Link>
       <p className="text-center text-sm text-ink-muted">
         ¿No tenés cuenta?{" "}
-        <Link href="/signup" className="text-accent hover:underline">
+        <Link href="/signup" className="font-semibold text-accent hover:underline">
           Creá una
         </Link>
       </p>

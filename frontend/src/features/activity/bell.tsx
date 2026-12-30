@@ -33,7 +33,7 @@ export function ActivityBell({ tone = "onBrand" }: { tone?: "onBrand" | "onSurfa
       aria-label={bellLabel(count)}
       className={cn(
         "relative flex size-11 shrink-0 items-center justify-center rounded-full",
-        tone === "onBrand" ? "bg-white/15 text-white" : "text-ink-muted hover:bg-subtle hover:text-ink",
+        tone === "onBrand" ? "press bg-ink/[0.06] text-ink hover:bg-ink/10" : "text-ink-muted hover:bg-subtle hover:text-ink",
       )}
     >
       <Bell className="size-5" aria-hidden />

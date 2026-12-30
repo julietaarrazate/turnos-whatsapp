@@ -11,8 +11,9 @@ import {
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-lg border border-line bg-surface px-3 text-base text-ink placeholder:text-ink-muted " +
-  "focus:border-accent focus:outline-2 focus:outline-accent/30 disabled:bg-subtle sm:text-sm";
+  "w-full rounded-xl border border-transparent bg-ink/[0.045] px-3.5 text-base text-ink placeholder:text-ink-muted " +
+  "transition-colors duration-200 focus:border-accent focus:bg-surface focus:outline-3 focus:outline-accent/15 " +
+  "disabled:opacity-60 sm:text-sm";
 
 interface FieldShellProps {
   label: string;
@@ -62,7 +63,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       <input
         ref={ref}
         id={fieldId}
-        className={cn(control, "h-11 sm:h-10", error && "border-danger", className)}
+        className={cn(control, "h-12 sm:h-11", error && "border-danger", className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
         {...props}
@@ -89,7 +90,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
           ref={ref}
           id={fieldId}
           type={visible ? "text" : "password"}
-          className={cn(control, "h-11 pr-11 sm:h-10", error && "border-danger", className)}
+          className={cn(control, "h-12 pr-11 sm:h-11", error && "border-danger", className)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
           {...props}

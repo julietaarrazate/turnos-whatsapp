@@ -86,7 +86,7 @@ export function ChatButton({
       className={cn(
         "relative flex size-11 shrink-0 items-center justify-center rounded-full",
         tone === "onBrand"
-          ? "bg-white/15 text-white"
+          ? "press bg-ink/[0.06] text-ink hover:bg-ink/10"
           : "text-ink-muted hover:bg-subtle hover:text-ink",
       )}
     >

@@ -28,9 +28,9 @@ export function thisMonth(): string {
 
 function Kpi({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="min-w-0 rounded-xl border border-line bg-surface p-4">
-      <p className="text-xs uppercase tracking-wide text-ink-muted">{label}</p>
-      <p className="mt-1 truncate text-xl font-semibold tabular-nums sm:text-2xl">{value}</p>
+    <div className="min-w-0 rounded-2xl bg-surface p-4">
+      <p className="text-xs text-ink-muted">{label}</p>
+      <p className="mt-1 truncate text-xl font-bold tracking-tight tabular-nums sm:text-2xl">{value}</p>
       {detail ? <p className="mt-0.5 text-xs text-ink-muted">{detail}</p> : null}
     </div>
   );
@@ -84,13 +84,13 @@ export function systemAlerts(data: Dashboard["todo"]): SystemAlert[] {
 function Todo({ data }: { data: Dashboard["todo"] }) {
   const items = systemAlerts(data);
   return (
-    <section aria-label="Para hacer hoy" className="rounded-xl border border-line bg-surface">
-      <h2 className="border-b border-line px-4 py-3 font-semibold">Para hacer hoy</h2>
+    <section aria-label="Para hacer hoy" className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold tracking-tight">Para hacer hoy</h2>
       {items.length ? (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
           {items.map((item) => (
             <li key={item.text}>
-              <Link href={item.href} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-subtle">
+              <Link href={item.href} className="flex min-h-12 items-center gap-3 px-4 py-3 text-sm hover:bg-subtle">
                 <span className={`size-2 shrink-0 rounded-full ${item.urgent ? "bg-danger-fill" : "bg-warning"}`} aria-hidden />
                 <span className="min-w-0 flex-1">{item.text}</span>
                 <ChevronRight className="size-4 text-ink-muted" aria-hidden />
@@ -99,7 +99,7 @@ function Todo({ data }: { data: Dashboard["todo"] }) {
           ))}
         </ul>
       ) : (
-        <p className="px-4 py-3 text-sm text-ink-muted">Nada pendiente para hoy.</p>
+        <p className="rounded-2xl bg-surface px-4 py-3 text-sm text-ink-muted">Nada pendiente para hoy.</p>
       )}
     </section>
   );
@@ -107,15 +107,15 @@ function Todo({ data }: { data: Dashboard["todo"] }) {
 
 function Upcoming({ events }: { events: Dashboard["upcoming"] }) {
   return (
-    <section aria-label="Próximos eventos" className="rounded-xl border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h2 className="font-semibold">Próximos eventos</h2>
-        <Link href="/events" className="text-sm text-accent hover:underline">
+    <section aria-label="Próximos eventos" className="flex flex-col gap-3">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">Próximos eventos</h2>
+        <Link href="/events" className="text-sm font-medium text-ink-muted hover:text-ink">
           Ver eventos
         </Link>
       </div>
       {events.length ? (
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
           {events.map((event) => (
             <li key={event.id}>
               <Link href={`/events/${event.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-subtle">
@@ -130,7 +130,7 @@ function Upcoming({ events }: { events: Dashboard["upcoming"] }) {
           ))}
         </ul>
       ) : (
-        <p className="px-4 py-3 text-sm text-ink-muted">No hay eventos aprobados con fecha próxima.</p>
+        <p className="rounded-2xl bg-surface px-4 py-3 text-sm text-ink-muted">No hay eventos aprobados con fecha próxima.</p>
       )}
     </section>
   );
@@ -154,25 +154,25 @@ function Pulse({ greeting, active }: { greeting: string; active: Active[] | unde
   const ready = active?.reduce((sum, e) => sum + e.pieces_ready, 0);
   const total = active?.reduce((sum, e) => sum + e.pieces_total, 0);
   return (
-    <section aria-label="Pulso" className="flex flex-col gap-4 rounded-2xl bg-bar p-5 text-white">
+    <section aria-label="Pulso" className="flex flex-col gap-5">
       <div>
-        <p className="text-sm text-white/85">{todayLabel()}</p>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{greeting}</h1>
+        <p className="text-sm text-ink-muted">{todayLabel()}</p>
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight sm:text-4xl">{greeting}</h1>
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-xl bg-white/12 px-3 py-2.5">
-          <p className="text-2xl font-extrabold tabular-nums">{active ? active.length : "—"}</p>
-          <p className="text-xs text-white/90">eventos activos</p>
+      <dl className="grid grid-cols-3 divide-x divide-line">
+        <div className="pr-3">
+          <dd className="text-3xl font-bold tracking-tight tabular-nums">{active ? active.length : "—"}</dd>
+          <dt className="text-xs text-ink-muted">eventos activos</dt>
         </div>
-        <div className={cn("rounded-xl px-3 py-2.5", late ? "bg-surface text-danger" : "bg-white/12")}>
-          <p className="text-2xl font-extrabold tabular-nums">{late ?? "—"}</p>
-          <p className={cn("text-xs", late ? "font-semibold" : "text-white/90")}>{late === 1 ? "atraso" : "atrasos"}</p>
+        <div className="px-3">
+          <dd className={cn("text-3xl font-bold tracking-tight tabular-nums", late ? "text-danger" : "")}>{late ?? "—"}</dd>
+          <dt className={cn("text-xs", late ? "font-semibold text-danger" : "text-ink-muted")}>{late === 1 ? "atraso" : "atrasos"}</dt>
         </div>
-        <div className="rounded-xl bg-white/12 px-3 py-2.5">
-          <p className="text-2xl font-extrabold tabular-nums">{total ? `${ready}/${total}` : "—"}</p>
-          <p className="text-xs text-white/90">piezas listas</p>
+        <div className="pl-3">
+          <dd className="text-3xl font-bold tracking-tight tabular-nums">{total ? `${ready}/${total}` : "—"}</dd>
+          <dt className="text-xs text-ink-muted">piezas listas</dt>
         </div>
-      </div>
+      </dl>
     </section>
   );
 }
@@ -181,43 +181,39 @@ function ActiveEvents({ events }: { events: Active[] }) {
   return (
     <section aria-label="Eventos activos" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-bold tracking-tight">Eventos activos</h2>
-        <Link href="/events" className="text-sm font-semibold text-accent hover:underline">
+        <h2 className="text-lg font-semibold tracking-tight">Eventos activos</h2>
+        <Link href="/events" className="text-sm font-medium text-ink-muted hover:text-ink">
           Ver todos
         </Link>
       </div>
       {events.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-muted">
+        <p className="rounded-2xl bg-surface px-4 py-3 text-sm text-ink-muted">
           No hay eventos aprobados ni en producción.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <ul className="stagger grid grid-cols-1 gap-2.5 lg:grid-cols-2">
           {events.map((event) => (
             <li key={event.id}>
               <Link
                 href={`/events/${event.id}/pieces`}
-                className={cn(
-                  "flex flex-col gap-2.5 rounded-2xl border bg-surface p-4 shadow-sm hover:bg-subtle",
-                  event.late ? "border-danger/40" : "border-line",
-                )}
+                className="press flex flex-col gap-3 rounded-2xl bg-surface p-4 hover:bg-surface/70"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                      #{event.number} · {event.client_name}
-                    </p>
-                    <p className="truncate text-base font-bold tracking-tight">{event.name}</p>
+                    <p className="truncate text-[1.0625rem] font-semibold tracking-tight">{event.name}</p>
+                    <p className="truncate text-sm text-ink-muted">{event.client_name}</p>
                   </div>
                   {event.late ? (
-                    <span className="shrink-0 rounded-full bg-danger/10 px-2.5 py-1 text-xs font-bold text-danger">
+                    <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-danger">
+                      <span className="size-1.5 rounded-full bg-danger" aria-hidden />
                       {plural(event.late, "atraso", "atrasos")}
                     </span>
                   ) : null}
                 </div>
-                <div className="h-2 overflow-hidden rounded bg-subtle">
-                  <div className="h-2 rounded bg-fill" style={{ width: `${event.progress}%` }} />
+                <div className="h-1 overflow-hidden rounded-full bg-subtle">
+                  <div className="h-1 rounded-full bg-fill transition-[width] duration-300" style={{ width: `${event.progress}%` }} />
                 </div>
-                <div className="flex justify-between gap-2 text-sm text-ink-muted">
+                <div className="flex justify-between gap-2 text-xs text-ink-muted">
                   <span>
                     {event.pieces_total ? (
                       <>
@@ -248,7 +244,7 @@ export function DashboardView({ greeting }: { greeting: string }) {
     ...dashboardQuery(month),
   });
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-8">
       <Pulse greeting={greeting} active={query.data?.active} />
       {query.isError ? <Notice tone="error">{errorMessage(query.error)}</Notice> : null}
       {query.data ? (
@@ -256,7 +252,7 @@ export function DashboardView({ greeting }: { greeting: string }) {
           <ActiveEvents events={query.data.active ?? []} />
           <Todo data={query.data.todo} />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold tracking-tight">Comercial</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Comercial</h2>
             <label className="flex items-center gap-2 text-sm">
               <span className="text-ink-muted">Mes</span>
               <input
@@ -264,7 +260,7 @@ export function DashboardView({ greeting }: { greeting: string }) {
                 aria-label="Mes del tablero"
                 value={month}
                 onChange={(e) => e.target.value && setMonth(e.target.value)}
-                className="h-9 rounded-lg border border-line bg-surface px-2"
+                className="h-9 rounded-full bg-surface px-3"
               />
             </label>
             {query.data.own_only ? <span className="w-full text-xs text-ink-muted">Tus presupuestos</span> : null}
