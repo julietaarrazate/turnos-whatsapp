@@ -227,4 +227,8 @@ jobs:
         working-directory: backend
         run: |
           uv export --frozen --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip --progress-spinner off
+          # CVE-2026-137940 (Pillow ImageMath): sin versión corregida publicada (13.0.0 es la última)
+          # y ni la app ni sus dependencias usan ImageMath. Sacar el --ignore-vuln cuando salga el
+          # arreglo: Dependabot lo va a proponer.
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip --progress-spinner off \
+            --ignore-vuln CVE-2026-137940

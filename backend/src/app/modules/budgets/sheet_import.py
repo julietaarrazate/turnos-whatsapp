@@ -17,8 +17,6 @@ from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from typing import Any
 
-from openpyxl import load_workbook
-
 from app.core.errors import AppError
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -370,6 +368,8 @@ def parse_workbook(data: bytes) -> list[SheetBudget]:
     """Las hojas que tienen el formato de presupuesto, en el orden del libro."""
     _check_zip(data)
     try:
+        from openpyxl import load_workbook  # noqa: PLC0415 (se carga al importar una planilla)
+
         workbook = load_workbook(BytesIO(data), read_only=True, data_only=True)
     except Exception as exc:  # cualquier archivo roto es un 422 para el usuario
         raise AppError(422, "import_not_xlsx", "No se pudo leer la planilla") from exc

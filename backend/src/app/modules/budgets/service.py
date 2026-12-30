@@ -44,7 +44,6 @@ from app.domain.pricing import (
 )
 from app.modules.audit import diff, record
 from app.modules.auth import TenantContext
-from app.modules.budgets.export import version_xlsx
 from app.modules.budgets.models import (
     Budget,
     BudgetCurrency,
@@ -718,6 +717,8 @@ def export_version(
         budget.id,
         after={"version_no": version_no, "costs": budget.version.costs is not None},
     )
+    from app.modules.budgets.export import version_xlsx  # noqa: PLC0415 (openpyxl, al usarse)
+
     return version_xlsx(budget), f"presupuesto-{budget.number}-v{version_no}.xlsx"
 
 

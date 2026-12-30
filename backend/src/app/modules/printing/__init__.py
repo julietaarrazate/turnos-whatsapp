@@ -1,6 +1,8 @@
 """Documentos para mandar (PDF): la plantilla de cada productora (logo, color, contacto y textos
 por defecto) y la base común con la identidad de Handie que usan todos los documentos."""
 
+from typing import TYPE_CHECKING, Any
+
 from app.modules.printing.branding import Branding, branding_for, organization_header
 from app.modules.printing.render import (
     DOCX,
@@ -15,7 +17,19 @@ from app.modules.printing.render import (
     render,
 )
 from app.modules.printing.router import router
-from app.modules.printing.word import WordDocument
+
+if TYPE_CHECKING:
+    from app.modules.printing.word import WordDocument
+
+
+def __getattr__(name: str) -> Any:
+    # python-docx se carga recién al bajar el primer Word: no frena cada arranque del servidor.
+    if name == "WordDocument":
+        from app.modules.printing.word import WordDocument  # noqa: PLC0415
+
+        return WordDocument
+    raise AttributeError(name)
+
 
 __all__ = [
     "DOCX",
