@@ -17,7 +17,6 @@ from uuid import UUID
 
 from cryptography.hazmat.primitives import serialization
 from py_vapid import Vapid02
-from pywebpush import WebPushException, webpush
 from sqlalchemy import delete, event, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -190,6 +189,9 @@ def _subject() -> str:
 
 def _send(subscription: PushSubscription, payload: Message, private_pem: str) -> bool:
     """Manda un aviso. False si el dispositivo ya no existe (se borra la suscripción)."""
+    # pywebpush (y aiohttp) se cargan recién al mandar el primer aviso: ~100 ms menos al arrancar.
+    from pywebpush import WebPushException, webpush  # noqa: PLC0415
+
     origin = urlsplit(subscription.endpoint)
     try:
         webpush(

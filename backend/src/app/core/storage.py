@@ -10,10 +10,6 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
 
-import boto3
-from botocore.config import Config
-from botocore.exceptions import BotoCoreError, ClientError
-
 from app.core.config import get_settings
 from app.core.errors import AppError, ensure
 
@@ -61,6 +57,13 @@ class LocalStorage:
         (self.root / _check_key(key)).unlink(missing_ok=True)
 
 
+def _s3_errors() -> tuple[type[Exception], ...]:
+    # boto3/botocore se cargan recién al usar el bucket: son ~130 ms de cada arranque del servidor.
+    from botocore.exceptions import BotoCoreError, ClientError  # noqa: PLC0415
+
+    return (BotoCoreError, ClientError)
+
+
 class S3Storage:
     """Cloudflare R2 o AWS S3 (misma API). Se cambia de proveedor por configuración."""
 
@@ -73,25 +76,28 @@ class S3Storage:
             self.client.put_object(
                 Bucket=self.bucket, Key=_check_key(key), Body=data, ContentType=content_type
             )
-        except (BotoCoreError, ClientError) as exc:
+        except _s3_errors() as exc:
             raise _unavailable(exc) from exc
 
     def get(self, key: str) -> bytes:
         try:
             response = self.client.get_object(Bucket=self.bucket, Key=_check_key(key))
             return bytes(response["Body"].read())
-        except (BotoCoreError, ClientError) as exc:
+        except _s3_errors() as exc:
             raise _unavailable(exc) from exc
 
     def delete(self, key: str) -> None:
         try:
             self.client.delete_object(Bucket=self.bucket, Key=_check_key(key))
-        except (BotoCoreError, ClientError) as exc:
+        except _s3_errors() as exc:
             raise _unavailable(exc) from exc
 
 
 @lru_cache(maxsize=4)
 def _s3(bucket: str, endpoint_url: str | None, region: str, key_id: str, secret: str) -> S3Storage:
+    import boto3  # noqa: PLC0415 (ver _s3_errors)
+    from botocore.config import Config  # noqa: PLC0415
+
     client = boto3.client(
         "s3",
         endpoint_url=endpoint_url or None,  # vacío: AWS S3

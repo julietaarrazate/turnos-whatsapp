@@ -1,6 +1,6 @@
 """La propuesta en Word (.docx): el mismo snapshot que el PDF, para cambiar lo que haga falta."""
 
-from app.modules.printing import Branding, WordDocument, format_day, format_money, format_quantity
+from app.modules.printing import Branding, format_day, format_money, format_quantity
 from app.modules.proposals.public_schemas import PublicSnapshot
 
 _LABELS = {"BONIFICADO": "Bonificado", "A_DEFINIR": "A definir"}
@@ -9,6 +9,8 @@ _LABELS = {"BONIFICADO": "Bonificado", "A_DEFINIR": "A definir"}
 def proposal_docx(snapshot: PublicSnapshot) -> bytes:
     def money(value: str | None) -> str:
         return format_money(value, snapshot.currency)
+
+    from app.modules.printing import WordDocument  # noqa: PLC0415 (python-docx, al usarse)
 
     data = snapshot.model_dump(mode="json")
     word = WordDocument(Branding.model_validate(data.get("branding") or {}), data["organization"])
