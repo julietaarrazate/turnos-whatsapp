@@ -132,7 +132,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh lg:pl-60 print:pl-0">
       {/* Sidebar (desktop) */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface lg:flex print:hidden">
-        <div className="flex h-14 items-center gap-2 bg-bar px-4 text-white">
+        <div className="flex h-14 items-center gap-2 px-4 text-ink">
           <span className="min-w-0 flex-1">
             <OrganizationSwitcher />
           </span>
@@ -210,7 +210,7 @@ function FullShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Header (mobile) */}
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-bar px-2 text-white lg:hidden print:hidden">
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line/70 bg-canvas/85 px-2 text-ink backdrop-blur-md lg:hidden print:hidden">
         <HandieMark className="ml-1 size-8 shrink-0" />
         <span className="min-w-0 flex-1 truncate">
           <OrganizationSwitcher />
