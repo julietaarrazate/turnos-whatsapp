@@ -13,6 +13,11 @@ test("charlar en el chat del equipo, mencionar a alguien y pasar un mensaje a Pe
 
   // Mención: al escribir @ aparecen las personas; se elige una y queda resaltada.
   const composer = page.getByRole("form", { name: "Escribir mensaje" });
+  // Todo el chat entra en la pantalla (en el teléfono el botón Enviar quedaba cortado).
+  const send = composer.getByRole("button", { name: "Enviar" });
+  await expect(send).toBeInViewport({ ratio: 1 });
+  const box = await page.getByRole("region", { name: "Chat" }).boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await composer.getByLabel("Mensaje").fill(`${text} @Produc`);
   await page.getByRole("listbox", { name: "Mencionar a" }).getByRole("option", { name: "Production Demo" }).click();
   await expect(composer.getByLabel("Mensaje")).toHaveValue(`${text} @Production Demo `);

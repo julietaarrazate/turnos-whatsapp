@@ -478,7 +478,7 @@ function Composer({ eventId }: { eventId: string | null }) {
               else if (ready) send.mutate();
             }
           }}
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-base"
+          className="max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-base"
         />
         <button
           type="submit"
@@ -684,8 +684,8 @@ export function ChatPage() {
       {channels.isError ? (
         <Notice tone="error">{errorMessage(channels.error)}</Notice>
       ) : null}
-      <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
-        <nav aria-label="Chats" className={cn(canal && "hidden lg:block")}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <nav aria-label="Chats" className={cn("min-w-0", canal && "hidden lg:block")}>
           {channels.isPending ? (
             <p className="text-sm text-ink-muted">Cargando…</p>
           ) : null}
@@ -705,7 +705,7 @@ export function ChatPage() {
           </ul>
         </nav>
         {canal ? (
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <h2 className="hidden truncate text-lg font-bold lg:block">
               {title}
             </h2>
