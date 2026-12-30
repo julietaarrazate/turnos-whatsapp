@@ -1,3 +1,11 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# Versiones con arreglos de seguridad para dependencias indirectas (alertas de Dependabot).
+# Son herramientas de desarrollo y build: nada de esto llega al navegador.
+overrides:
+  cross-spawn@<7.1.2: ^7.1.2
+  semver@>=6 <6.3.2: ^6.3.2
+  semver@>=7 <7.8.6: ^7.8.6
+  minimatch@>=11 <11.0.10: ^11.0.10
